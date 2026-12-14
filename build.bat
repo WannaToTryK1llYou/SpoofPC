@@ -9,6 +9,22 @@ cd /d "%~dp0"
 :: ---------------------------------------------------------------------------
 set "PFX86=%ProgramFiles(x86)%"
 set "MSVC_DIR="
+set "MSVC_CL="
+
+:: vswhere first: the Visual Studio folder layout differs between machines and
+:: runner images (BuildTools, Community, Enterprise, VS 2026).
+set "VSWHERE=%PFX86%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" set "VSWHERE=%ProgramFiles%\Microsoft Visual Studio\Installer\vswhere.exe"
+if exist "%VSWHERE%" (
+    for /f "usebackq delims=" %%C in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find VC\Tools\MSVC\**\bin\Hostx64\x64\cl.exe 2^>nul`) do (
+        if not defined MSVC_CL set "MSVC_CL=%%C"
+    )
+    if defined MSVC_CL (
+        for /f "delims=" %%P in ("!MSVC_CL:\bin\Hostx64\x64\cl.exe=!") do set "MSVC_DIR=%%~P"
+        echo [*] MSVC from vswhere: !MSVC_DIR!
+    )
+)
+
 for %%R in (
     "%PFX86%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
     "%PFX86%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC"
