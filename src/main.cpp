@@ -774,19 +774,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
             ImDrawList* bg = ImGui::GetWindowDrawList();
             bg->AddRectFilledMultiColor(ImVec2(0, 0), win, ui::U32(pal.bg), ui::U32(pal.bg),
                                         ui::U32(pal.bg2), ui::U32(pal.bg2));
-            static float drift = 0.0f;
-            drift += ImGui::GetIO().DeltaTime * 0.35f;
-            const float sway = std::sin(drift) * 14.0f;
-            bg->AddCircleFilled(ImVec2(win.x * 0.80f + sway, -40.0f), 210.0f,
-                                ui::U32(ui::Fade(pal.lavender, 0.28f)), 64);
-            bg->AddCircleFilled(ImVec2(win.x * 0.28f, win.y + 60.0f), 240.0f,
-                                ui::U32(ui::Fade(pal.blue, 0.20f)), 64);
-            bg->AddCircleFilled(ImVec2(win.x * 0.95f, win.y * 0.72f), 150.0f,
-                                ui::U32(ui::Fade(pal.peach, 0.16f)), 64);
         }
 
-        const float pad = 16.0f;
-        const float side_w = 248.0f;
+        const float pad = 18.0f;
+        const float side_w = 216.0f;
         const float body_h = win.y - pad * 2.0f;
 
         // ------------------------------------------------ sidebar
@@ -798,7 +789,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
             const ImVec2 ss = ImGui::GetWindowSize();
             ImDrawList* dl = ImGui::GetWindowDrawList();
             ui::ClaySurface(dl, sp, ImVec2(sp.x + ss.x, sp.y + ss.y), ui::kRadiusCard,
-                            pal.lavender, 0.12f, 1, 1.0f);
+                            pal.lavender, 0.55f, 1, 1.0f);
 
             ImGui::SetCursorPos(ImVec2(22.0f, 26.0f));
             ui::ClayBall(ImVec2(sp.x + 44.0f, sp.y + 44.0f), 15.0f, pal.lavender);
@@ -855,7 +846,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
         // ------------------------------------------------ main column
         ImGui::SetCursorPos(ImVec2(pad + side_w + pad, pad));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28.0f, 24.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(26.0f, 22.0f));
         ImGui::BeginChild("Main", ImVec2(win.x - side_w - pad * 3.0f, body_h), false,
                           ImGuiWindowFlags_NoScrollbar);
         {
@@ -865,7 +856,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                             ui::kRadiusCard, pal.surface, 0.0f, 1, 0.6f);
 
             // status row
-            ImGui::SetCursorPos(ImVec2(28.0f, 24.0f));
+            ImGui::SetCursorPos(ImVec2(26.0f, 22.0f));
             ImGui::Dummy(ImVec2(0, 4));
             {
                 ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -891,7 +882,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
             // page content
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::PageAlpha());
-            ImGui::SetCursorPos(ImVec2(28.0f, 62.0f + ui::PageOffsetY()));
+            ImGui::SetCursorPos(ImVec2(26.0f, 62.0f + ui::PageOffsetY()));
 
             const float page_w = ImGui::GetContentRegionAvail().x;
             const float page_h = ImGui::GetContentRegionAvail().y - 8.0f;
@@ -926,10 +917,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                     ImGui::PushID(id);
                     ui::CardStyle ts;
                     ts.tint = tiles[i].tint;
-                    ts.tint_amount = 0.55f;
+                    ts.tint_amount = 0.92f;
                     ts.level = 2;
                     ts.rounding = ui::kRadiusTile;
-                    if (ui::BeginClayCard("tile", ImVec2(tile_w, 96.0f), ts, ImGuiWindowFlags_NoScrollbar)) {
+                    if (ui::BeginClayCard("tile", ImVec2(tile_w, 92.0f), ts, ImGuiWindowFlags_NoScrollbar)) {
                         ImGui::SetCursorPos(ImVec2(20.0f, 16.0f));
                         ui::SectionLabel(tiles[i].label);
                         ImGui::SetCursorPos(ImVec2(20.0f, 36.0f));
@@ -944,10 +935,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 ImGui::EndGroup();
                 ImGui::Dummy(ImVec2(0, 6.0f));
 
-                const float identity_h = page_h - 190.0f - 222.0f;
+                const float identity_h = page_h - 190.0f - 240.0f;
                 ui::CardStyle cs;
                 cs.tint = pal.blue;
-                cs.tint_amount = 0.22f;
+                cs.tint_amount = 0.55f;
                 if (ui::BeginClayCard("IdentityCard", ImVec2(0, identity_h), cs)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
                     ui::SectionLabel("HARDWARE IDENTIFIERS");
@@ -992,8 +983,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
                 ui::CardStyle ss_style;
                 ss_style.tint = pal.pink;
-                ss_style.tint_amount = 0.18f;
-                if (ui::BeginClayCard("SurfaceCard", ImVec2(0, 150.0f),
+                ss_style.tint_amount = 0.82f;
+                if (ui::BeginClayCard("SurfaceCard", ImVec2(0, 168.0f),
                                       ss_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
                     ui::SectionLabel("SURFACE INTEGRITY");
@@ -1005,7 +996,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                         ImGui::PushStyleColor(ImGuiCol_Text, pal.textDim);
                         const size_t shown = state.surface_report.size() < 4 ? state.surface_report.size() : 4;
                         for (size_t si = 0; si < shown; ++si) {
-                            ImGui::SetCursorPos(ImVec2(24.0f, 40.0f + static_cast<float>(si) * 25.0f));
+                            ImGui::SetCursorPos(ImVec2(26.0f, 44.0f + static_cast<float>(si) * 26.0f));
                             ImGui::TextUnformatted(state.surface_report[si].c_str());
                         }
                         ImGui::PopStyleColor();
@@ -1016,8 +1007,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 ui::Heading("Spoof", "One pass over disk, SMBIOS, network and registry.");
                 ui::CardStyle opts_style;
                 opts_style.tint = pal.lavender;
-                opts_style.tint_amount = 0.20f;
-                if (ui::BeginClayCard("OptionsCard", ImVec2(0, 452.0f), opts_style)) {
+                opts_style.tint_amount = 0.55f;
+                if (ui::BeginClayCard("OptionsCard", ImVec2(0, 420.0f), opts_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
                     ui::SectionLabel("WHAT TO CHANGE");
                     ImGui::SetCursorPos(ImVec2(24.0f, 46.0f));
@@ -1041,14 +1032,14 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                     (void)col_w;
 
                     const float oh = ImGui::GetWindowSize().y;
-                    ImGui::SetCursorPos(ImVec2(24.0f, oh - 108.0f));
+                    ImGui::SetCursorPos(ImVec2(26.0f, oh - 104.0f));
                     ui::ClayToggle("Keep the identity after reboot", &spoof_opts.permanent_mode,
                                    "Apply the same profile at every startup.");
-                    ImGui::SetCursorPos(ImVec2(24.0f + ImGui::GetContentRegionAvail().x * 0.5f, oh - 108.0f));
+                    ImGui::SetCursorPos(ImVec2(26.0f + ImGui::GetContentRegionAvail().x * 0.5f, oh - 104.0f));
                     ui::ClayToggle("Draw a new identity", &spoof_opts.rotate_identity,
                                    "Off: reuse the stored identity. On: draw a fresh one.");
 
-                    ImGui::SetCursorPos(ImVec2(24.0f, oh - 54.0f));
+                    ImGui::SetCursorPos(ImVec2(26.0f, oh - 56.0f));
                     if (ui::GhostButton("Safe set", ImVec2(112, 38))) {
                         spoof_opts.spoof_disk = true;
                         spoof_opts.spoof_smbios = true;
@@ -1096,7 +1087,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
                 ui::CardStyle log_style;
                 log_style.tint = pal.blue;
-                log_style.tint_amount = 0.16f;
+                log_style.tint_amount = 0.55f;
                 if (ui::BeginClayCard("SpoofLogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f),
                                       log_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
@@ -1112,8 +1103,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 ui::Heading("Clean", "Remove traces and rotate OS identifiers without the driver.");
                 ui::CardStyle clean_style;
                 clean_style.tint = pal.mint;
-                clean_style.tint_amount = 0.22f;
-                if (ui::BeginClayCard("CleanCard", ImVec2(0, 306.0f), clean_style)) {
+                clean_style.tint_amount = 0.60f;
+                if (ui::BeginClayCard("CleanCard", ImVec2(0, 300.0f), clean_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
                     ui::SectionLabel("WHAT TO CLEAN");
                     ImGui::SetCursorPos(ImVec2(24.0f, 48.0f));
@@ -1136,7 +1127,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
                 ui::CardStyle log_style;
                 log_style.tint = pal.peach;
-                log_style.tint_amount = 0.16f;
+                log_style.tint_amount = 0.55f;
                 if (ui::BeginClayCard("CleanLogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f),
                                       log_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
@@ -1152,7 +1143,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 ui::Heading("Leaks", "Every surface the game and the anti-cheat read.");
                 ui::CardStyle leak_style;
                 leak_style.tint = pal.butter;
-                leak_style.tint_amount = 0.18f;
+                leak_style.tint_amount = 0.60f;
                 if (ui::BeginClayCard("LeakCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f), leak_style)) {
                     ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
                     ui::SectionLabel("AUDIT");
@@ -1197,7 +1188,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 ui::Heading("Log", "Everything the last runs printed.");
                 ui::CardStyle log_style;
                 log_style.tint = pal.pink;
-                log_style.tint_amount = 0.14f;
+                log_style.tint_amount = 0.70f;
                 if (ui::BeginClayCard("LogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f), log_style)) {
                     static bool errors_only = false;
                     static bool auto_scroll = true;
@@ -1272,7 +1263,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
             ImGui::SetCursorPos(ImVec2((win.x - card.x) * 0.5f, (win.y - card.y) * 0.5f));
             ui::CardStyle modal_style;
             modal_style.tint = pal.lavender;
-            modal_style.tint_amount = 0.16f;
+            modal_style.tint_amount = 0.55f;
             modal_style.rounding = 32.0f;
             if (ui::BeginClayCard("Onboarding", card, modal_style, ImGuiWindowFlags_NoScrollbar)) {
                 ImGui::SetCursorPos(ImVec2(30.0f, 26.0f));

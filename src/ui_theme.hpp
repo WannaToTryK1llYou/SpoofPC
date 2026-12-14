@@ -1,5 +1,5 @@
-// clay_theme.hpp - Claymorphism design system for the SpoofPC window.
-// Soft 3D panels, clay buttons, toggles and navigation. No screen styles here.
+// ui_theme.hpp - Claymorphism design system for the SpoofPC window.
+// Matte opaque clay: soft outer shadow, inner light, inner shade, round shapes.
 #pragma once
 
 #include <Windows.h>
@@ -31,53 +31,53 @@ struct Palette {
     ImVec4 warning;
     ImVec4 danger;
     ImVec4 shadow;      // soft outer shadow colour
-    ImVec4 highlight;   // light rim colour
+    ImVec4 highlight;   // light colour
 };
 
 inline Palette ClayLight() {
     Palette p;
-    p.bg          = ImVec4(0.957f, 0.945f, 0.980f, 1.0f); // #F4F1FA
-    p.bg2         = ImVec4(0.925f, 0.902f, 0.973f, 1.0f);
-    p.text        = ImVec4(0.204f, 0.188f, 0.267f, 1.0f); // #343044
-    p.textDim     = ImVec4(0.412f, 0.396f, 0.494f, 1.0f);
-    p.surface     = ImVec4(0.988f, 0.984f, 1.000f, 1.0f);
+    p.bg          = ImVec4(0.918f, 0.902f, 0.953f, 1.0f); // #EAE6F3
+    p.bg2         = ImVec4(0.894f, 0.871f, 0.941f, 1.0f); // #E4DEF0
+    p.text        = ImVec4(0.220f, 0.204f, 0.286f, 1.0f); // #383449
+    p.textDim     = ImVec4(0.467f, 0.443f, 0.533f, 1.0f); // #777188
+    p.surface     = ImVec4(0.949f, 0.929f, 0.984f, 1.0f); // #F2EDFB
     p.lavender    = ImVec4(0.784f, 0.722f, 0.941f, 1.0f); // #C8B8F0
-    p.pink        = ImVec4(0.949f, 0.722f, 0.776f, 1.0f); // #F2B8C6
-    p.blue        = ImVec4(0.663f, 0.839f, 0.961f, 1.0f); // #A9D6F5
-    p.mint        = ImVec4(0.663f, 0.871f, 0.784f, 1.0f); // #A9DEC8
-    p.butter      = ImVec4(0.965f, 0.875f, 0.608f, 1.0f); // #F6DF9B
-    p.peach       = ImVec4(0.961f, 0.745f, 0.647f, 1.0f); // #F5BEA5
-    p.accent      = ImVec4(0.557f, 0.475f, 0.839f, 1.0f); // deeper lavender
-    p.accentDeep  = ImVec4(0.463f, 0.384f, 0.741f, 1.0f);
-    p.accentSoft  = ImVec4(0.898f, 0.863f, 0.980f, 1.0f);
-    p.success     = ImVec4(0.325f, 0.612f, 0.494f, 1.0f);
-    p.warning     = ImVec4(0.729f, 0.553f, 0.192f, 1.0f);
-    p.danger      = ImVec4(0.741f, 0.353f, 0.404f, 1.0f);
-    p.shadow      = ImVec4(0.420f, 0.353f, 0.620f, 1.0f);
+    p.pink        = ImVec4(0.937f, 0.769f, 0.847f, 1.0f); // #EFC4D8
+    p.blue        = ImVec4(0.722f, 0.851f, 0.945f, 1.0f); // #B8D9F1
+    p.mint        = ImVec4(0.722f, 0.890f, 0.816f, 1.0f); // #B8E3D0
+    p.butter      = ImVec4(0.953f, 0.875f, 0.678f, 1.0f); // #F3DFAD
+    p.peach       = ImVec4(0.949f, 0.761f, 0.698f, 1.0f); // #F2C2B2
+    p.accent      = ImVec4(0.557f, 0.463f, 0.847f, 1.0f); // #8E76D8
+    p.accentDeep  = ImVec4(0.478f, 0.384f, 0.788f, 1.0f); // #7A62C9
+    p.accentSoft  = ImVec4(0.902f, 0.871f, 0.973f, 1.0f); // #E6DEF8
+    p.success     = ImVec4(0.247f, 0.561f, 0.420f, 1.0f);
+    p.warning     = ImVec4(0.718f, 0.529f, 0.161f, 1.0f);
+    p.danger      = ImVec4(0.722f, 0.314f, 0.369f, 1.0f);
+    p.shadow      = ImVec4(0.290f, 0.235f, 0.431f, 1.0f);
     p.highlight   = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
     return p;
 }
 
 inline Palette ClayDark() {
     Palette p;
-    p.bg          = ImVec4(0.157f, 0.145f, 0.239f, 1.0f);
-    p.bg2         = ImVec4(0.196f, 0.180f, 0.286f, 1.0f);
-    p.text        = ImVec4(0.953f, 0.941f, 0.988f, 1.0f);
-    p.textDim     = ImVec4(0.702f, 0.678f, 0.796f, 1.0f);
-    p.surface     = ImVec4(0.243f, 0.227f, 0.345f, 1.0f);
-    p.lavender    = ImVec4(0.663f, 0.596f, 0.878f, 1.0f);
-    p.pink        = ImVec4(0.839f, 0.600f, 0.667f, 1.0f);
-    p.blue        = ImVec4(0.514f, 0.706f, 0.878f, 1.0f);
-    p.mint        = ImVec4(0.506f, 0.769f, 0.671f, 1.0f);
-    p.butter      = ImVec4(0.855f, 0.745f, 0.478f, 1.0f);
-    p.peach       = ImVec4(0.867f, 0.616f, 0.514f, 1.0f);
-    p.accent      = ImVec4(0.702f, 0.616f, 0.949f, 1.0f);
-    p.accentDeep  = ImVec4(0.596f, 0.502f, 0.878f, 1.0f);
-    p.accentSoft  = ImVec4(0.290f, 0.255f, 0.408f, 1.0f);
+    p.bg          = ImVec4(0.141f, 0.122f, 0.200f, 1.0f);
+    p.bg2         = ImVec4(0.169f, 0.149f, 0.235f, 1.0f);
+    p.text        = ImVec4(0.949f, 0.933f, 0.984f, 1.0f);
+    p.textDim     = ImVec4(0.706f, 0.671f, 0.796f, 1.0f);
+    p.surface     = ImVec4(0.196f, 0.173f, 0.275f, 1.0f);
+    p.lavender    = ImVec4(0.545f, 0.478f, 0.749f, 1.0f);
+    p.pink        = ImVec4(0.639f, 0.482f, 0.553f, 1.0f);
+    p.blue        = ImVec4(0.451f, 0.596f, 0.690f, 1.0f);
+    p.mint        = ImVec4(0.420f, 0.631f, 0.541f, 1.0f);
+    p.butter      = ImVec4(0.690f, 0.604f, 0.416f, 1.0f);
+    p.peach       = ImVec4(0.729f, 0.545f, 0.475f, 1.0f);
+    p.accent      = ImVec4(0.663f, 0.576f, 0.937f, 1.0f);
+    p.accentDeep  = ImVec4(0.576f, 0.478f, 0.878f, 1.0f);
+    p.accentSoft  = ImVec4(0.278f, 0.243f, 0.376f, 1.0f);
     p.success     = ImVec4(0.494f, 0.831f, 0.694f, 1.0f);
     p.warning     = ImVec4(0.941f, 0.792f, 0.478f, 1.0f);
     p.danger      = ImVec4(0.949f, 0.588f, 0.635f, 1.0f);
-    p.shadow      = ImVec4(0.043f, 0.035f, 0.098f, 1.0f);
+    p.shadow      = ImVec4(0.031f, 0.024f, 0.071f, 1.0f);
     p.highlight   = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
     return p;
 }
@@ -211,12 +211,12 @@ inline void LoadFonts(ImGuiIO& io) {
     const char* bold = "C:\\Windows\\Fonts\\segoeuib.ttf";
     if (GetFileAttributesA(semi) == INVALID_FILE_ATTRIBUTES) semi = bold;
     if (GetFileAttributesA(bold) == INVALID_FILE_ATTRIBUTES) bold = body;
-    FontBody   = io.Fonts->AddFontFromFileTTF(body, 16.0f, &cfg);
-    FontMedium = io.Fonts->AddFontFromFileTTF(semi, 17.0f, &cfg);
-    FontTitle  = io.Fonts->AddFontFromFileTTF(bold, 27.0f, &cfg);
-    FontBrand  = io.Fonts->AddFontFromFileTTF(bold, 21.0f, &cfg);
+    FontBody   = io.Fonts->AddFontFromFileTTF(body, 16.5f, &cfg);
+    FontMedium = io.Fonts->AddFontFromFileTTF(semi, 17.5f, &cfg);
+    FontTitle  = io.Fonts->AddFontFromFileTTF(bold, 31.0f, &cfg);
+    FontBrand  = io.Fonts->AddFontFromFileTTF(bold, 22.0f, &cfg);
     FontSmall  = io.Fonts->AddFontFromFileTTF(semi, 13.5f, &cfg);
-    FontHuge   = io.Fonts->AddFontFromFileTTF(bold, 38.0f, &cfg);
+    FontHuge   = io.Fonts->AddFontFromFileTTF(bold, 40.0f, &cfg);
     if (!FontBody) FontBody = io.Fonts->AddFontDefault();
     if (!FontMedium) FontMedium = FontBody;
     if (!FontTitle) FontTitle = FontBody;
@@ -226,8 +226,8 @@ inline void LoadFonts(ImGuiIO& io) {
 }
 
 // ---------------------------------------------------------------- geometry tokens
-constexpr float kRadiusCard = 28.0f;
-constexpr float kRadiusTile = 22.0f;
+constexpr float kRadiusCard = 30.0f;
+constexpr float kRadiusTile = 24.0f;
 constexpr float kRadiusPill = 18.0f;
 constexpr float kGrid = 8.0f;
 
@@ -236,14 +236,14 @@ inline void ApplyStyle(ImGuiStyle& style) {
     style.WindowRounding = 0.0f;
     style.ChildRounding = kRadiusCard;
     style.FrameRounding = kRadiusPill;
-    style.PopupRounding = 20.0f;
+    style.PopupRounding = 22.0f;
     style.ScrollbarRounding = 12.0f;
     style.GrabRounding = 10.0f;
-    style.TabRounding = 14.0f;
+    style.TabRounding = 16.0f;
     style.ChildBorderSize = 0.0f;
     style.FrameBorderSize = 0.0f;
     style.PopupBorderSize = 0.0f;
-    style.WindowPadding = ImVec2(24.0f, 24.0f);
+    style.WindowPadding = ImVec2(26.0f, 26.0f);
     style.FramePadding = ImVec2(16.0f, 10.0f);
     style.ItemSpacing = ImVec2(16.0f, 14.0f);
     style.ItemInnerSpacing = ImVec2(10.0f, 10.0f);
@@ -268,17 +268,17 @@ inline void ApplyStyle(ImGuiStyle& style) {
     c[ImGuiCol_Header]              = p.accentSoft;
     c[ImGuiCol_HeaderHovered]       = p.accentSoft;
     c[ImGuiCol_HeaderActive]        = p.accentSoft;
-    c[ImGuiCol_Separator]           = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.18f);
+    c[ImGuiCol_Separator]           = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.16f);
     c[ImGuiCol_ScrollbarBg]         = ImVec4(0, 0, 0, 0);
-    c[ImGuiCol_ScrollbarGrab]       = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.25f);
-    c[ImGuiCol_ScrollbarGrabHovered]= ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.40f);
-    c[ImGuiCol_ScrollbarGrabActive] = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.55f);
+    c[ImGuiCol_ScrollbarGrab]       = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.24f);
+    c[ImGuiCol_ScrollbarGrabHovered]= ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.38f);
+    c[ImGuiCol_ScrollbarGrabActive] = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.52f);
     c[ImGuiCol_TableHeaderBg]       = ImVec4(0, 0, 0, 0);
-    c[ImGuiCol_TableBorderStrong]   = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.16f);
-    c[ImGuiCol_TableBorderLight]    = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.08f);
+    c[ImGuiCol_TableBorderStrong]   = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.14f);
+    c[ImGuiCol_TableBorderLight]    = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.07f);
     c[ImGuiCol_TableRowBg]          = ImVec4(0, 0, 0, 0);
-    c[ImGuiCol_TableRowBgAlt]       = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.05f);
-    c[ImGuiCol_ModalWindowDimBg]    = ImVec4(0.10f, 0.08f, 0.15f, 0.35f);
+    c[ImGuiCol_TableRowBgAlt]       = ImVec4(p.shadow.x, p.shadow.y, p.shadow.z, 0.045f);
+    c[ImGuiCol_ModalWindowDimBg]    = ImVec4(0.10f, 0.08f, 0.15f, 0.42f);
     c[ImGuiCol_NavHighlight]        = p.accent;
 }
 
@@ -286,78 +286,72 @@ inline void ApplyStyle(ImGuiStyle& style) {
 inline ImU32 U32(const ImVec4& c) { return ImGui::ColorConvertFloat4ToU32(c); }
 inline ImVec4 Fade(ImVec4 c, float a) { c.w = a; return c; }
 
-// Soft outer shadow, spread over several layers to fake a large blur radius.
+// Soft outer shadow: several layers down and to the right, like a soft lamp light.
 inline void ClayShadow(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, float spread, float alpha) {
     const Palette& p = Colors();
-    for (int i = 4; i >= 1; --i) {
-        const float grow = spread * (static_cast<float>(i) / 4.0f);
-        dl->AddRectFilled(ImVec2(a.x - grow, a.y - grow * 0.35f + spread * 0.45f),
-                          ImVec2(b.x + grow, b.y + grow * 0.85f + spread * 0.55f),
-                          U32(Fade(p.shadow, alpha * (0.22f / static_cast<float>(i)))),
-                          r + grow);
+    for (int i = 6; i >= 1; --i) {
+        const float grow = spread * (static_cast<float>(i) / 6.0f);
+        const float drop = spread * 0.42f * (static_cast<float>(i) / 6.0f);
+        dl->AddRectFilled(ImVec2(a.x - grow * 0.35f, a.y - grow * 0.10f + drop),
+                          ImVec2(b.x + grow * 0.35f, b.y + grow * 0.55f + drop),
+                          U32(Fade(p.shadow, alpha * (0.30f / static_cast<float>(i)))),
+                          r + grow * 0.55f);
     }
 }
 
-// Inset light on top, inset shade on bottom: the "pressed clay" feel.
-inline void ClayRim(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, bool raised) {
+// Matte inset shading: soft light from the top, soft shade at the bottom.
+// This is the core of the clay look: no thin borders, only volume.
+inline void ClayInset(ImDrawList* dl, ImVec2 a, ImVec2 b, float r,
+                      float light, float dark, float depth, float strength) {
+    (void)depth;
     const Palette& p = Colors();
-    const float inset = 1.5f;
+    const float h = b.y - a.y;
+    if (h < 8.0f) return;
+    int bands = static_cast<int>(h / 6.0f);
+    if (bands < 8) bands = 8;
+    if (bands > 48) bands = 48;
+    const float bh = h / static_cast<float>(bands);
+    for (int i = 0; i < bands; ++i) {
+        const float y0 = a.y + i * bh;
+        const float t = (y0 - a.y + bh * 0.5f) / h;   // 0 at the top, 1 at the bottom
+        const float tc = (t < 0.0f) ? 0.0f : (t > 1.0f ? 1.0f : t);
+        const float top = (1.0f - tc) * (1.0f - tc) * (1.0f - tc);
+        const float bot = tc * tc * tc;
+        if (top <= 0.002f && bot <= 0.002f) continue;
+        dl->PushClipRect(ImVec2(a.x, y0), ImVec2(b.x, y0 + bh + 0.35f), true);
+        if (top > 0.002f)
+            dl->AddRectFilled(a, b, U32(Fade(p.highlight, light * strength * top)), r);
+        if (bot > 0.002f)
+            dl->AddRectFilled(a, b, U32(Fade(p.shadow, dark * strength * bot)), r);
+        dl->PopClipRect();
+    }
+}
+
+// Soft edge light: a light arc on the top edge and a shade arc on the bottom edge.
+inline void ClayEdge(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, float light, float dark) {
+    (void)dark;
+    const Palette& p = Colors();
+    const float inset = 1.6f;
     const ImVec2 r0(a.x + inset, a.y + inset);
     const ImVec2 r1(b.x - inset, b.y - inset);
     const float rr = (r - inset > 1.0f) ? r - inset : 1.0f;
-    const ImU32 top = U32(Fade(p.highlight, raised ? 0.40f : 0.20f));
-    const ImU32 bottom = U32(Fade(raised ? p.shadow : p.highlight, raised ? 0.12f : 0.30f));
-    const float band = (b.y - a.y) * 0.5f;
+    const float band = (b.y - a.y) * 0.35f;
     dl->PushClipRect(ImVec2(a.x, a.y), ImVec2(b.x, a.y + band), true);
-    dl->AddRect(r0, r1, top, rr, 0, 1.8f);
-    dl->PopClipRect();
-    dl->PushClipRect(ImVec2(a.x, b.y - band), ImVec2(b.x, b.y), true);
-    dl->AddRect(r0, r1, bottom, rr, 0, 1.6f);
+    dl->AddRect(r0, r1, U32(Fade(p.highlight, light)), rr, 0, 2.4f);
     dl->PopClipRect();
 }
 
-// Vertical light gradient inside a rounded shape.
-inline void ClayGradient(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, bool raised, float strength) {
-    const Palette& p = Colors();
-    const float h = b.y - a.y;
-    if (h < 2.0f) return;
-    if (h < 24.0f) return;
-    int bands = static_cast<int>(h / 16.0f);
-    if (bands < 6) bands = 6;
-    if (bands > 24) bands = 24;
-    const float bh = h / static_cast<float>(bands);
-    for (int i = 0; i < bands; ++i) {
-        const float t = static_cast<float>(i) / static_cast<float>(bands - 1);
-        const float curve = (1.0f - t) * (1.0f - t);
-        ImVec4 tint = raised ? Fade(p.highlight, 0.22f * strength * curve)
-                             : Fade(p.shadow, 0.05f * strength * curve);
-        dl->PushClipRect(ImVec2(a.x, a.y + i * bh), ImVec2(b.x, a.y + (i + 1) * bh), true);
-        dl->AddRectFilled(a, b, U32(tint), r);
-        dl->PopClipRect();
-    }
-    const float bottom = h * 0.30f;
-    for (int i = 0; i < 8; ++i) {
-        const float t = static_cast<float>(i) / 7.0f;
-        ImVec4 tint = raised ? Fade(p.shadow, 0.028f * strength * t)
-                             : Fade(p.highlight, 0.06f * strength * (1.0f - t));
-        dl->PushClipRect(ImVec2(a.x, b.y - bottom + i * (bottom / 8.0f)),
-                         ImVec2(b.x, b.y - bottom + (i + 1) * (bottom / 8.0f)), true);
-        dl->AddRectFilled(a, b, U32(tint), r);
-        dl->PopClipRect();
-    }
-}
-
-// One clay surface: shadow, gradient fill, rim. `tint` 0 = neutral.
+// One clay surface: opaque pastel fill, outer shadow, inset light and shade.
 inline void ClaySurface(ImDrawList* dl, ImVec2 a, ImVec2 b, float r,
                         ImVec4 tint, float tint_amount, int level, float raised) {
     const Palette& p = Colors();
     ImVec4 fill = (tint_amount > 0.0f) ? Mix(p.surface, tint, tint_amount) : p.surface;
-    const float spread = (level <= 1) ? 16.0f : ((level == 2) ? 8.0f : 5.0f);
-    const float alpha = (level <= 1) ? 0.55f : ((level == 2) ? 0.42f : 0.28f);
+    const float spread = (level <= 1) ? 22.0f : ((level == 2) ? 12.0f : 8.0f);
+    const float alpha = (level <= 1) ? 0.55f : ((level == 2) ? 0.44f : 0.26f);
     if (raised > 0.01f) ClayShadow(dl, a, b, r, spread * raised, alpha);
     dl->AddRectFilled(a, b, U32(fill), r);
-    ClayGradient(dl, a, b, r, true, level <= 1 ? 1.0f : 0.7f);
-    ClayRim(dl, a, b, r, true);
+    const float strength = (level <= 1) ? 1.0f : 0.85f;
+    ClayInset(dl, a, b, r, 0.22f, 0.22f, 0.45f, strength);
 }
 
 // ---------------------------------------------------------------- motion slots
@@ -377,15 +371,15 @@ inline float& Slot(const char* key) {
 
 // ---------------------------------------------------------------- card
 struct CardStyle {
-    ImVec4 tint = ImVec4(1, 1, 1, 1);
+    ImVec4 tint = ImVec4(0, 0, 0, 0);
     float tint_amount = 0.0f;
-    int level = 1;
     float rounding = kRadiusCard;
+    int level = 1;
 };
 
 inline bool BeginClayCard(const char* id, ImVec2 size, const CardStyle& style,
                           ImGuiWindowFlags flags = 0) {
-    ImVec2 avail = ImGui::GetContentRegionAvail();
+    const ImVec2 avail = ImGui::GetContentRegionAvail();
     if (size.x <= 0.0f) size.x = avail.x;
     if (size.y <= 0.0f) size.y = avail.y;
     if (size.x < 32.0f) size.x = 32.0f;
@@ -397,7 +391,7 @@ inline bool BeginClayCard(const char* id, ImVec2 size, const CardStyle& style,
     const bool hovered = ImGui::IsMouseHoveringRect(a, ImVec2(a.x + size.x, a.y + size.y)) &&
                          ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
     hover = Approach(hover, hovered ? 1.0f : 0.0f, 10.0f);
-    const float lift = hover * 3.0f;
+    const float lift = hover * 2.0f;
 
     ImGui::SetCursorScreenPos(ImVec2(a.x, a.y - lift));
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, style.rounding);
@@ -408,7 +402,7 @@ inline bool BeginClayCard(const char* id, ImVec2 size, const CardStyle& style,
     const ImVec2 wp = ImGui::GetWindowPos();
     const ImVec2 ws = ImGui::GetWindowSize();
     ClaySurface(dl, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), style.rounding,
-                style.tint, style.tint_amount, style.level, 1.0f + hover * 0.25f);
+                style.tint, style.tint_amount, style.level, 1.0f + hover * 0.30f);
     return open;
 }
 
@@ -452,14 +446,19 @@ inline void ClayBall(ImVec2 center, float radius, ImVec4 colour) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const Palette& p = Colors();
     for (int i = 3; i >= 1; --i) {
-        const float r = radius + i * 1.6f;
-        dl->AddCircleFilled(ImVec2(center.x, center.y + 2.5f), r,
-                            U32(Fade(p.shadow, 0.10f + 0.02f * i)), 28);
+        const float r = radius + i * 1.8f;
+        dl->AddCircleFilled(ImVec2(center.x + 0.5f, center.y + 2.8f), r,
+                            U32(Fade(p.shadow, 0.09f + 0.02f * i)), 28);
     }
     dl->AddCircleFilled(center, radius, U32(colour), 28);
-    dl->AddCircleFilled(ImVec2(center.x - radius * 0.28f, center.y - radius * 0.34f),
-                        radius * 0.30f, U32(Fade(p.highlight, 0.55f)), 20);
-    dl->AddCircle(center, radius, U32(Fade(p.shadow, 0.12f)), 28, 1.5f);
+    // inset light from the top, shade at the bottom
+    for (int i = 0; i < 6; ++i) {
+        const float t = static_cast<float>(i) / 5.0f;
+        dl->AddCircleFilled(ImVec2(center.x, center.y + radius * 0.10f),
+                            radius * (1.0f - t * 0.94f), U32(Fade(p.highlight, 0.16f * (1.0f - t))), 28);
+    }
+    dl->AddCircleFilled(ImVec2(center.x - radius * 0.30f, center.y - radius * 0.36f),
+                        radius * 0.26f, U32(Fade(p.highlight, 0.72f)), 20);
 }
 
 // ---------------------------------------------------------------- buttons
@@ -468,7 +467,7 @@ enum class ButtonKind { Action, Quiet, Ghost };
 inline bool ClayButton(const char* label, ImVec2 size, ButtonKind kind) {
     const Palette& p = Colors();
     if (size.y <= 0.0f) size.y = 44.0f;
-    if (size.x <= 0.0f) size.x = ImGui::CalcTextSize(label).x + 48.0f;
+    if (size.x <= 0.0f) size.x = ImGui::CalcTextSize(label).x + 52.0f;
 
     const ImVec2 a = ImGui::GetCursorScreenPos();
     ImGui::InvisibleButton(label, size);
@@ -481,7 +480,7 @@ inline bool ClayButton(const char* label, ImVec2 size, ButtonKind kind) {
     hover = Approach(hover, hovered && !held ? 1.0f : 0.0f, 16.0f);
     press = Approach(press, held ? 1.0f : 0.0f, 26.0f);
 
-    const float lift = hover * 2.5f - press * 3.0f;
+    const float lift = hover * 2.5f - press * 3.5f;
     const float r = size.y * 0.5f;
     ImVec2 top(a.x, a.y - lift);
     ImVec2 bottom(a.x + size.x, a.y + size.y - lift);
@@ -489,26 +488,41 @@ inline bool ClayButton(const char* label, ImVec2 size, ButtonKind kind) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec4 fill = p.surface;
     ImVec4 text_col = p.text;
-    float spread = 6.0f;
-    float alpha = 0.32f;
+    float spread = 10.0f;
+    float alpha = 0.22f;
+    float light = 0.55f;
+    float dark = 0.10f;
+
     if (kind == ButtonKind::Action) {
-        fill = Mix(p.accent, p.accentDeep, press * 0.5f);
+        fill = Mix(p.accent, p.accentDeep, 0.35f + press * 0.45f);
         text_col = ImVec4(1, 1, 1, 1);
-        spread = 10.0f;
-        alpha = 0.42f;
+        spread = 14.0f;
+        alpha = 0.38f;
+        light = 0.34f;
+        dark = 0.14f;
     } else if (kind == ButtonKind::Quiet) {
-        fill = Mix(p.surface, p.lavender, 0.28f + hover * 0.16f);
-        spread = 6.0f;
-        alpha = 0.26f;
+        fill = Mix(p.surface, p.lavender, 0.30f + hover * 0.22f);
+        spread = 10.0f;
+        alpha = 0.24f;
     } else {
-        fill = Mix(p.surface, p.accentSoft, 0.6f);
-        alpha = 0.16f;
+        fill = Mix(p.surface, p.lavender, 0.16f + hover * 0.14f);
+        spread = 8.0f;
+        alpha = 0.18f;
+        light = 0.42f;
     }
 
-    ClayShadow(dl, top, bottom, r, spread * (1.0f - press * 0.45f), alpha * (1.0f - press * 0.3f));
+    if (press < 0.5f)
+        ClayShadow(dl, top, bottom, r, spread * (1.0f - press * 0.4f), alpha * (1.0f - press * 0.35f));
     dl->AddRectFilled(top, bottom, U32(fill), r);
-    ClayGradient(dl, top, bottom, r, press < 0.5f, 0.9f);
-    ClayRim(dl, top, bottom, r, press < 0.5f);
+    // Raised: light on top. Pressed: shade on top, light at the bottom.
+    if (press < 0.5f)
+        ClayInset(dl, top, bottom, r, light, dark, 0.55f, 1.0f - press * 0.4f);
+    else
+        ClayInset(dl, top, bottom, r, 0.10f, 0.30f, 0.85f, press);
+
+    if (kind == ButtonKind::Action)
+        dl->AddRectFilled(top, ImVec2(bottom.x, top.y + size.y * 0.45f),
+                          U32(Fade(p.highlight, 0.10f)), r);
 
     if (FontMedium) ImGui::PushFont(FontMedium);
     const float fs = ImGui::GetFontSize();
@@ -532,34 +546,20 @@ inline bool GhostButton(const char* label, ImVec2 size = ImVec2(0, 36)) {
     return ClayButton(label, size, ButtonKind::Ghost);
 }
 
-inline bool IconButton(const char* label, const char* tip, ImVec2 size = ImVec2(46, 40)) {
-    const bool clicked = ClayButton(label, size, ButtonKind::Quiet);
-    if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal) && tip) {
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14, 10));
-        ImGui::BeginTooltip();
-        ImGui::PushTextWrapPos(280.0f);
-        ImGui::TextUnformatted(tip);
-        ImGui::PopTextWrapPos();
-        ImGui::EndTooltip();
-        ImGui::PopStyleVar();
-    }
-    return clicked;
-}
-
 inline void Tip(const char* text) {
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
         ImGui::SetTooltip("%s", text);
 }
 
 // ---------------------------------------------------------------- forms
-// Soft clay toggle: the groove is pressed in, the knob sits on it.
+// Clay toggle: a pressed groove and a raised knob.
 inline bool ClayToggle(const char* label, bool* value, const char* tip = nullptr, float width = 0.0f) {
     (void)width;
     const Palette& p = Colors();
-    const float track_w = 52.0f;
-    const float track_h = 28.0f;
-    const float knob_r = 11.0f;
-    const float row_h = 36.0f;
+    const float track_w = 54.0f;
+    const float track_h = 30.0f;
+    const float knob_r = 11.5f;
+    const float row_h = 38.0f;
     const float gap = 16.0f;
 
     ImVec2 row = ImGui::GetCursorScreenPos();
@@ -580,32 +580,30 @@ inline bool ClayToggle(const char* label, bool* value, const char* tip = nullptr
     ImVec2 t1(t0.x + track_w, ty + track_h);
     const float round = track_h * 0.5f;
 
-    ImVec4 track = Mix(Mix(p.surface, p.textDim, 0.12f), p.accentDeep, 0.18f + anim * 0.82f);
-    ClayShadow(dl, t0, t1, round, 4.0f, 0.16f);
+    ImVec4 track = Mix(Mix(p.surface, p.shadow, 0.12f), p.accent, 0.20f + anim * 0.80f);
     dl->AddRectFilled(t0, t1, U32(track), round);
-    ClayRim(dl, t0, t1, round, false);
-    ImVec2 hl0(t0.x + 4.0f, t0.y + 2.0f);
-    ImVec2 hl1(t1.x - 4.0f, t0.y + track_h * 0.5f);
-    dl->AddRectFilled(hl0, hl1, U32(Fade(p.highlight, 0.28f + 0.24f * anim)), round);
+    // groove: dark at the top, light at the bottom
+    ClayInset(dl, t0, t1, round, 0.12f, 0.22f, 0.9f, 1.0f);
 
     const float knob_x = t0.x + round + anim * (track_w - track_h);
     const ImVec2 knob(knob_x, t0.y + round);
     ClayShadow(dl, ImVec2(knob.x - knob_r, knob.y - knob_r),
-               ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, 3.0f, 0.20f);
+               ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, 6.0f, 0.28f);
     dl->AddCircleFilled(knob, knob_r, U32(p.surface), 32);
-    dl->AddCircleFilled(ImVec2(knob.x - 3.0f, knob.y - 4.0f), knob_r * 0.34f,
-                        U32(Fade(p.highlight, 0.95f)), 20);
+    ClayInset(dl, ImVec2(knob.x - knob_r, knob.y - knob_r),
+              ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, 0.60f, 0.12f, 0.6f, 1.0f);
+    dl->AddCircleFilled(ImVec2(knob.x - 3.0f, knob.y - 4.0f), knob_r * 0.30f,
+                        U32(Fade(p.highlight, 0.85f)), 20);
 
     dl->AddText(ImVec2(row.x, row.y + (row_h - ImGui::GetFontSize()) * 0.5f),
-                U32(row_hovered ? p.text : Mix(p.text, p.textDim, 0.25f)), label);
+                U32(row_hovered ? p.text : Mix(p.text, p.textDim, 0.30f)), label);
     return changed;
 }
 
-// Rounded checkbox with a clay check.
 inline bool ClayCheck(const char* label, bool* value, float width = 0.0f) {
     const Palette& p = Colors();
-    const float box = 26.0f;
-    const float row_h = 32.0f;
+    const float box = 27.0f;
+    const float row_h = 34.0f;
     ImVec2 row = ImGui::GetCursorScreenPos();
     const float row_w = (width > 0.0f) ? width : ImGui::GetContentRegionAvail().x;
     ImGui::InvisibleButton(label, ImVec2(row_w, row_h));
@@ -619,34 +617,40 @@ inline bool ClayCheck(const char* label, bool* value, float width = 0.0f) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec2 b0(row.x, row.y + (row_h - box) * 0.5f);
     ImVec2 b1(b0.x + box, b0.y + box);
-    ImVec4 fill = Mix(Mix(p.surface, p.textDim, 0.14f), p.accent, anim);
-    ClayShadow(dl, b0, b1, box * 0.35f, 4.0f, 0.20f);
-    dl->AddRectFilled(b0, b1, U32(fill), box * 0.35f);
-    ClayRim(dl, b0, b1, box * 0.35f, true);
-    dl->AddRect(b0, b1, U32(Fade(p.textDim, 0.22f * (1.0f - anim))), box * 0.35f, 0, 1.1f);
+    const float br = box * 0.36f;
+    ImVec4 fill = Mix(Mix(p.surface, p.shadow, 0.12f), p.accent, anim);
+    if (anim < 0.5f)
+        ClayShadow(dl, b0, b1, br, 5.0f, 0.20f * (1.0f - anim));
+    dl->AddRectFilled(b0, b1, U32(fill), br);
+    // unchecked box reads as a pressed clay well, checked box looks raised
+    if (anim < 0.5f)
+        ClayInset(dl, b0, b1, br, 0.10f, 0.24f, 0.9f, 1.0f);
+    else
+        ClayInset(dl, b0, b1, br, 0.28f, 0.10f, 0.6f, anim);
+
     if (anim > 0.05f) {
         const ImU32 tick = U32(Fade(ImVec4(1, 1, 1, 1), anim));
-        dl->AddLine(ImVec2(b0.x + 7.0f, b0.y + 13.0f), ImVec2(b0.x + 11.5f, b0.y + 18.0f), tick, 2.8f);
-        dl->AddLine(ImVec2(b0.x + 11.5f, b0.y + 18.0f), ImVec2(b0.x + 19.0f, b0.y + 8.0f), tick, 2.8f);
+        dl->AddLine(ImVec2(b0.x + 7.5f, b0.y + 13.5f), ImVec2(b0.x + 12.0f, b0.y + 18.5f), tick, 2.8f);
+        dl->AddLine(ImVec2(b0.x + 12.0f, b0.y + 18.5f), ImVec2(b0.x + 20.0f, b0.y + 8.5f), tick, 2.8f);
     }
-    dl->AddText(ImVec2(b1.x + 12.0f, row.y + (row_h - ImGui::GetFontSize()) * 0.5f),
-                U32(hovered ? p.text : Mix(p.text, p.textDim, 0.25f)), label);
+    dl->AddText(ImVec2(b1.x + 13.0f, row.y + (row_h - ImGui::GetFontSize()) * 0.5f),
+                U32(hovered ? p.text : Mix(p.text, p.textDim, 0.22f)), label);
     return changed;
 }
 
-// ---------------------------------------------------------------- badges
-inline void Tag(const char* text, const ImVec4& colour) {
+// ---------------------------------------------------------------- tag
+inline void Tag(const char* text, ImVec4 colour) {
     const Palette& p = Colors();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    const ImVec2 pad(12.0f, 5.0f);
+    const ImVec2 pad(13.0f, 6.0f);
     const ImVec2 ts = ImGui::CalcTextSize(text);
     ImVec2 a = ImGui::GetCursorScreenPos();
     ImVec2 b(a.x + ts.x + pad.x * 2, a.y + ts.y + pad.y * 2);
     const float r = (b.y - a.y) * 0.5f;
-    ClayShadow(dl, a, b, r, 4.0f, 0.16f);
-    dl->AddRectFilled(a, b, U32(Mix(p.surface, colour, 0.55f)), r);
-    ClayRim(dl, a, b, r, true);
-    dl->AddText(ImVec2(a.x + pad.x, a.y + pad.y), U32(Mix(p.text, colour, 0.35f)), text);
+    ClayShadow(dl, a, b, r, 7.0f, 0.20f);
+    dl->AddRectFilled(a, b, U32(Mix(p.surface, colour, 0.80f)), r);
+    ClayInset(dl, a, b, r, 0.45f, 0.12f, 0.6f, 1.0f);
+    dl->AddText(ImVec2(a.x + pad.x, a.y + pad.y), U32(Mix(p.text, colour, 0.18f)), text);
     ImGui::Dummy(ImVec2(b.x - a.x, b.y - a.y));
 }
 
@@ -686,23 +690,22 @@ inline bool ClayNavItem(const char* label, bool active, int slot, float width,
 
     if (select > 0.02f) {
         ClayShadow(dl, ImVec2(a.x, a.y + 2.0f), ImVec2(b.x, b.y + 2.0f), 16.0f,
-                   6.0f * select, 0.26f * select);
-        dl->AddRectFilled(a, b, U32(Mix(p.surface, tint, 0.45f * select)), 16.0f);
-        ClayRim(dl, a, b, 16.0f, true);
+                   10.0f * select, 0.24f * select);
+        dl->AddRectFilled(a, b, U32(Mix(p.surface, tint, 0.85f * select)), 16.0f);
+        ClayInset(dl, a, b, 16.0f, 0.45f, 0.14f, 0.6f, select);
     } else if (hover > 0.02f) {
-        dl->AddRectFilled(a, b, U32(Fade(Mix(p.surface, tint, 0.20f), 0.7f * hover)), 16.0f);
+        dl->AddRectFilled(a, b, U32(Mix(p.surface, tint, 0.45f * hover)), 16.0f);
     }
 
     const ImVec2 icon(a.x + 26.0f, a.y + height * 0.5f);
     ClayBall(icon, 9.0f + select * 1.5f, tint);
     if (FontMedium) ImGui::PushFont(FontMedium);
     dl->AddText(ImVec2(icon.x + 20.0f, a.y + (height - ImGui::GetFontSize()) * 0.5f),
-                U32(active ? p.text : Mix(p.text, p.textDim, 0.45f - hover * 0.3f)), label);
+                U32(active ? p.text : Mix(p.text, p.textDim, 0.40f - hover * 0.30f)), label);
     if (FontMedium) ImGui::PopFont();
     return clicked;
 }
 
-// ---------------------------------------------------------------- tooltips done
 // ---------------------------------------------------------------- page motion
 inline float& PagePhase() { static float p = 1.0f; return p; }
 inline float& LastTab() { static float t = -1.0f; return t; }
