@@ -819,15 +819,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
         // ------------------------------------------------------------ content
         ImGui::SetCursorPos(ImVec2(0, 100.0f));
-        ImGui::BeginChild("Content", ImVec2(0, 0), false,
-                          ImGuiWindowFlags_NoBackground);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28.0f, 8.0f));
-        ImGui::BeginChild("ContentPad", ImVec2(0, 0), false);
+        ImGui::BeginChild("Content", ImVec2(0, 0), false, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
         ImGui::PopStyleVar();
 
         if (state.active_tab == 0) {
             ui::Heading("Overview", "What games read from this machine right now.");
-            float card_h = ImGui::GetContentRegionAvail().y * 0.60f;
+            const float avail_y = ImGui::GetContentRegionAvail().y;
+            const float card_h = (std::max)(160.0f, avail_y * 0.56f);
+
 
             ui::BeginCard("IdentityCard", ImVec2(0, card_h), 18.0f);
             {
@@ -877,7 +877,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
             ui::EndCard();
             ImGui::Dummy(ImVec2(0, 18));
 
-            ui::BeginCard("SurfaceCard", ImVec2(0, 0), 18.0f);
+            ui::BeginCard("SurfaceCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 12.0f), 18.0f);
             {
                 ui::SectionLabel("SURFACE INTEGRITY");
                 ImGui::Dummy(ImVec2(0, 2));
@@ -1132,7 +1132,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
             ui::EndCard();
         }
 
-        ImGui::EndChild();
         ImGui::EndChild();
 
         // ------------------------------------------------------------ onboarding
