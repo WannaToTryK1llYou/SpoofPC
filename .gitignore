@@ -1,0 +1,21 @@
+# build outputs
+build/obj/
+build/mapper/
+build/verify/
+build/*.obj
+build/*.exe
+build/*.lib
+build/*.exp
+build/*.pdb
+build/*.ilk
+build/*.sys
+build/bin2h.exe
+
+# keep pre-generated inputs used when the WDK is absent
+!build/driver_blob_gen.h
+!build/resources.res
+
+# local
+*.log
+*.user
+.vs/
