@@ -1,0 +1,54 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master, "fix/**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ($env:GITHUB_REF -like 'refs/tags/*') { $env:GITHUB_REF_NAME } else { 'dev-' + $env:GITHUB_SHA.Substring(0,7) }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item build\SpoofPC.exe dist\
+          Copy-Item build\VerifyIdentity.exe dist\
+          Copy-Item tools\SpoofCleaner.ps1 dist\
+          Copy-Item README.md dist\
+          Copy-Item 'how to use .txt' dist\
+          $zip = "SpoofPC-$tag.zip"
+          Compress-Archive -Path dist\* -DestinationPath $zip -Force
+          "ZIP_NAME=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "TAG_NAME=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_NAME }}
+          path: ${{ env.ZIP_NAME }}
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME $env:ZIP_NAME `
+            --title "SpoofPC $env:GITHUB_REF_NAME" `
+            --notes-file RELEASE_NOTES.md
