@@ -301,45 +301,39 @@ inline void ClayShadow(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, float spread
 
 // Matte inset shading: soft light from the top, soft shade at the bottom.
 // This is the core of the clay look: no thin borders, only volume.
-inline void ClayInset(ImDrawList* dl, ImVec2 a, ImVec2 b, float r,
+inline void ClayInset(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, ImVec4 base,
                       float light, float dark, float depth, float strength) {
     (void)depth;
     const Palette& p = Colors();
     const float h = b.y - a.y;
-    if (h < 8.0f) return;
-    int bands = static_cast<int>(h / 6.0f);
-    if (bands < 8) bands = 8;
-    if (bands > 48) bands = 48;
+    if (h < 6.0f) return;
+    // Opaque pre-blended bands: every band gets its final colour, so there is
+    // no alpha build-up and no visible seams. Soft light on top, shade below.
+    int bands = static_cast<int>(h / 1.5f);
+    if (bands < 12) bands = 12;
+    if (bands > 320) bands = 320;
     const float bh = h / static_cast<float>(bands);
     for (int i = 0; i < bands; ++i) {
-        const float y0 = a.y + i * bh;
-        const float t = (y0 - a.y + bh * 0.5f) / h;   // 0 at the top, 1 at the bottom
-        const float tc = (t < 0.0f) ? 0.0f : (t > 1.0f ? 1.0f : t);
-        const float top = (1.0f - tc) * (1.0f - tc) * (1.0f - tc);
-        const float bot = tc * tc * tc;
-        if (top <= 0.002f && bot <= 0.002f) continue;
-        dl->PushClipRect(ImVec2(a.x, y0), ImVec2(b.x, y0 + bh + 0.35f), true);
-        if (top > 0.002f)
-            dl->AddRectFilled(a, b, U32(Fade(p.highlight, light * strength * top)), r);
-        if (bot > 0.002f)
-            dl->AddRectFilled(a, b, U32(Fade(p.shadow, dark * strength * bot)), r);
+        const float y0 = a.y + static_cast<float>(i) * bh;
+        const float y1 = (i == bands - 1) ? b.y : (y0 + bh);
+        float t = (y0 - a.y + bh * 0.5f) / h;
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+        const float inv = 1.0f - t;
+        const float top = inv * inv * inv;
+        const float bot = t * t * t;
+        ImVec4 c = base;
+        if (top > 0.002f) c = Mix(c, p.highlight, light * strength * top);
+        if (bot > 0.002f) c = Mix(c, p.shadow, dark * strength * bot);
+        c.w = 1.0f;
+        // 1.5 px overlap: bands are opaque, so the later band simply paints over it.
+        const float clip_end = (i == bands - 1) ? b.y : (y1 + 1.5f);
+        dl->PushClipRect(ImVec2(a.x, y0), ImVec2(b.x, clip_end), true);
+        dl->AddRectFilled(a, b, U32(c), r);
         dl->PopClipRect();
     }
 }
 
-// Soft edge light: a light arc on the top edge and a shade arc on the bottom edge.
-inline void ClayEdge(ImDrawList* dl, ImVec2 a, ImVec2 b, float r, float light, float dark) {
-    (void)dark;
-    const Palette& p = Colors();
-    const float inset = 1.6f;
-    const ImVec2 r0(a.x + inset, a.y + inset);
-    const ImVec2 r1(b.x - inset, b.y - inset);
-    const float rr = (r - inset > 1.0f) ? r - inset : 1.0f;
-    const float band = (b.y - a.y) * 0.35f;
-    dl->PushClipRect(ImVec2(a.x, a.y), ImVec2(b.x, a.y + band), true);
-    dl->AddRect(r0, r1, U32(Fade(p.highlight, light)), rr, 0, 2.4f);
-    dl->PopClipRect();
-}
 
 // One clay surface: opaque pastel fill, outer shadow, inset light and shade.
 inline void ClaySurface(ImDrawList* dl, ImVec2 a, ImVec2 b, float r,
@@ -351,7 +345,7 @@ inline void ClaySurface(ImDrawList* dl, ImVec2 a, ImVec2 b, float r,
     if (raised > 0.01f) ClayShadow(dl, a, b, r, spread * raised, alpha);
     dl->AddRectFilled(a, b, U32(fill), r);
     const float strength = (level <= 1) ? 1.0f : 0.85f;
-    ClayInset(dl, a, b, r, 0.22f, 0.22f, 0.45f, strength);
+    ClayInset(dl, a, b, r, fill, 0.22f, 0.22f, 0.45f, strength);
 }
 
 // ---------------------------------------------------------------- motion slots
@@ -516,9 +510,9 @@ inline bool ClayButton(const char* label, ImVec2 size, ButtonKind kind) {
     dl->AddRectFilled(top, bottom, U32(fill), r);
     // Raised: light on top. Pressed: shade on top, light at the bottom.
     if (press < 0.5f)
-        ClayInset(dl, top, bottom, r, light, dark, 0.55f, 1.0f - press * 0.4f);
+        ClayInset(dl, top, bottom, r, fill, light, dark, 0.55f, 1.0f - press * 0.4f);
     else
-        ClayInset(dl, top, bottom, r, 0.10f, 0.30f, 0.85f, press);
+        ClayInset(dl, top, bottom, r, fill, 0.10f, 0.30f, 0.85f, press);
 
     if (kind == ButtonKind::Action)
         dl->AddRectFilled(top, ImVec2(bottom.x, top.y + size.y * 0.45f),
@@ -583,7 +577,7 @@ inline bool ClayToggle(const char* label, bool* value, const char* tip = nullptr
     ImVec4 track = Mix(Mix(p.surface, p.shadow, 0.12f), p.accent, 0.20f + anim * 0.80f);
     dl->AddRectFilled(t0, t1, U32(track), round);
     // groove: dark at the top, light at the bottom
-    ClayInset(dl, t0, t1, round, 0.12f, 0.22f, 0.9f, 1.0f);
+    ClayInset(dl, t0, t1, round, track, 0.12f, 0.22f, 0.9f, 1.0f);
 
     const float knob_x = t0.x + round + anim * (track_w - track_h);
     const ImVec2 knob(knob_x, t0.y + round);
@@ -591,7 +585,7 @@ inline bool ClayToggle(const char* label, bool* value, const char* tip = nullptr
                ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, 6.0f, 0.28f);
     dl->AddCircleFilled(knob, knob_r, U32(p.surface), 32);
     ClayInset(dl, ImVec2(knob.x - knob_r, knob.y - knob_r),
-              ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, 0.60f, 0.12f, 0.6f, 1.0f);
+              ImVec2(knob.x + knob_r, knob.y + knob_r), knob_r, p.surface, 0.60f, 0.12f, 0.6f, 1.0f);
     dl->AddCircleFilled(ImVec2(knob.x - 3.0f, knob.y - 4.0f), knob_r * 0.30f,
                         U32(Fade(p.highlight, 0.85f)), 20);
 
@@ -624,9 +618,9 @@ inline bool ClayCheck(const char* label, bool* value, float width = 0.0f) {
     dl->AddRectFilled(b0, b1, U32(fill), br);
     // unchecked box reads as a pressed clay well, checked box looks raised
     if (anim < 0.5f)
-        ClayInset(dl, b0, b1, br, 0.10f, 0.24f, 0.9f, 1.0f);
+        ClayInset(dl, b0, b1, br, fill, 0.10f, 0.24f, 0.9f, 1.0f);
     else
-        ClayInset(dl, b0, b1, br, 0.28f, 0.10f, 0.6f, anim);
+        ClayInset(dl, b0, b1, br, fill, 0.28f, 0.10f, 0.6f, anim);
 
     if (anim > 0.05f) {
         const ImU32 tick = U32(Fade(ImVec4(1, 1, 1, 1), anim));
@@ -649,7 +643,7 @@ inline void Tag(const char* text, ImVec4 colour) {
     const float r = (b.y - a.y) * 0.5f;
     ClayShadow(dl, a, b, r, 7.0f, 0.20f);
     dl->AddRectFilled(a, b, U32(Mix(p.surface, colour, 0.80f)), r);
-    ClayInset(dl, a, b, r, 0.45f, 0.12f, 0.6f, 1.0f);
+    ClayInset(dl, a, b, r, Mix(p.surface, colour, 0.80f), 0.45f, 0.12f, 0.6f, 1.0f);
     dl->AddText(ImVec2(a.x + pad.x, a.y + pad.y), U32(Mix(p.text, colour, 0.18f)), text);
     ImGui::Dummy(ImVec2(b.x - a.x, b.y - a.y));
 }
@@ -692,7 +686,7 @@ inline bool ClayNavItem(const char* label, bool active, int slot, float width,
         ClayShadow(dl, ImVec2(a.x, a.y + 2.0f), ImVec2(b.x, b.y + 2.0f), 16.0f,
                    10.0f * select, 0.24f * select);
         dl->AddRectFilled(a, b, U32(Mix(p.surface, tint, 0.85f * select)), 16.0f);
-        ClayInset(dl, a, b, 16.0f, 0.45f, 0.14f, 0.6f, select);
+        ClayInset(dl, a, b, 16.0f, Mix(p.surface, tint, 0.85f * select), 0.45f, 0.14f, 0.6f, select);
     } else if (hover > 0.02f) {
         dl->AddRectFilled(a, b, U32(Mix(p.surface, tint, 0.45f * hover)), 16.0f);
     }
