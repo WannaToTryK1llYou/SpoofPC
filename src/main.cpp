@@ -28,6 +28,7 @@
 #include "enhancements.hpp"
 #include "profile_store.hpp"
 #include "ui_theme.hpp"
+#include "ui_layout.hpp"
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -769,41 +770,21 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
         const ImVec2 win = ImGui::GetWindowSize();
         const bool is_busy = state.busy.load();
 
-        // ------------------------------------------------ page background
+        // ------------------------------------------------ shell grid
+        const ui::Layout lay = ui::ComputeLayout(win);
         {
-            ImDrawList* bg = ImGui::GetWindowDrawList();
-            bg->AddRectFilledMultiColor(ImVec2(0, 0), win, ui::U32(pal.bg), ui::U32(pal.bg),
-                                        ui::U32(pal.bg2), ui::U32(pal.bg2));
+            ImDrawList* root = ImGui::GetWindowDrawList();
+            ui::ShellBackground(root, pal, win);
+            ui::DrawSidebarPanel(root, lay, pal);
+            ui::DrawMainPanel(root, lay, pal);
         }
 
-        const float pad = 18.0f;
-        const float side_w = 216.0f;
-        const float body_h = win.y - pad * 2.0f;
-
         // ------------------------------------------------ sidebar
-        ImGui::SetCursorPos(ImVec2(pad, pad));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 22.0f));
-        ImGui::BeginChild("Sidebar", ImVec2(side_w, body_h), false, ImGuiWindowFlags_NoScrollbar);
+        ImGui::SetCursorPos(lay.side_pos);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::BeginChild("Sidebar", lay.side_size, false, ImGuiWindowFlags_NoScrollbar);
         {
-            const ImVec2 sp = ImGui::GetWindowPos();
-            const ImVec2 ss = ImGui::GetWindowSize();
-            ImDrawList* dl = ImGui::GetWindowDrawList();
-            ui::ClaySurface(dl, sp, ImVec2(sp.x + ss.x, sp.y + ss.y), ui::kRadiusCard,
-                            pal.lavender, 0.55f, 1, 1.0f);
-
-            ImGui::SetCursorPos(ImVec2(22.0f, 26.0f));
-            ui::ClayBall(ImVec2(sp.x + 44.0f, sp.y + 44.0f), 15.0f, pal.lavender);
-            ImGui::Dummy(ImVec2(36.0f, 30.0f));
-            ImGui::SameLine(0, 8.0f);
-            if (ui::FontBrand) ImGui::PushFont(ui::FontBrand);
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3.0f);
-            ImGui::TextUnformatted("SpoofPC");
-            if (ui::FontBrand) ImGui::PopFont();
-
-            ImGui::Dummy(ImVec2(0, 6.0f));
-            ui::SectionLabel("WORKSPACE");
-            ImGui::Dummy(ImVec2(0, 6.0f));
-
+            ui::SidebarBrand(pal);
             struct NavItem { const char* label; int tab; ImVec4 tint; };
             const NavItem nav_items[] = {
                 {"Overview", 0, pal.lavender},
@@ -812,234 +793,221 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 {"Leaks", 4, pal.butter},
                 {"Log", 3, pal.pink},
             };
-            const float nav_w = ss.x - 44.0f;
+            {
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const ImVec2 pos = ImGui::GetWindowPos();
+                if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                            ImVec2(pos.x + 20.0f, pos.y + 84.0f), ui::U32(pal.textDim), "WORKSPACE");
+                if (ui::FontSmall) ImGui::PopFont();
+            }
             for (int i = 0; i < 5; ++i) {
-                ImGui::SetCursorPosX(22.0f);
+                ImGui::SetCursorPos(ImVec2(20.0f, 108.0f + i * 54.0f));
                 if (ui::ClayNavItem(nav_items[i].label, state.active_tab == nav_items[i].tab,
-                                    i, nav_w, nav_items[i].tint)) {
+                                    i, 180.0f, nav_items[i].tint)) {
                     state.active_tab = nav_items[i].tab;
                 }
-                ImGui::Dummy(ImVec2(0, 2.0f));
             }
-
-            // footer: theme and elevation
-            const float footer_y = ss.y - 118.0f;
-            ImGui::SetCursorPos(ImVec2(22.0f, footer_y));
-            ui::SectionLabel("APPEARANCE");
-            ImGui::SetCursorPos(ImVec2(22.0f, footer_y + 22.0f));
             static const char* mode_name[3] = {"Auto", "Light", "Dark"};
             char theme_label[40];
             std::snprintf(theme_label, sizeof(theme_label), "Theme  %s",
                           mode_name[static_cast<int>(ui::Mode())]);
-            if (ui::QuietButton(theme_label, ImVec2(nav_w, 42))) {
+            if (ui::SidebarFooter(pal, theme_label, lay.side_size.y,
+                                  state.elevated ? "Administrator" : "No admin access",
+                                  state.elevated ? pal.mint : pal.peach)) {
                 ui::Mode() = static_cast<ui::ThemeMode>((static_cast<int>(ui::Mode()) + 1) % 3);
                 ui::SaveMode();
             }
             ui::Tip("Follow Windows, or force light or dark. The choice is saved.");
-
-            ImGui::SetCursorPos(ImVec2(22.0f, footer_y + 72.0f));
-            ui::Tag(state.elevated ? "Administrator" : "No admin access",
-                    state.elevated ? pal.mint : pal.peach);
         }
         ImGui::EndChild();
         ImGui::PopStyleVar();
 
         // ------------------------------------------------ main column
-        ImGui::SetCursorPos(ImVec2(pad + side_w + pad, pad));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(26.0f, 22.0f));
-        ImGui::BeginChild("Main", ImVec2(win.x - side_w - pad * 3.0f, body_h), false,
-                          ImGuiWindowFlags_NoScrollbar);
+        ImGui::SetCursorPos(lay.main_pos);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::BeginChild("Main", lay.main_size, false, ImGuiWindowFlags_NoScrollbar);
         {
-            const ImVec2 mp = ImGui::GetWindowPos();
-            const ImVec2 ms = ImGui::GetWindowSize();
-            ui::ClaySurface(ImGui::GetWindowDrawList(), mp, ImVec2(mp.x + ms.x, mp.y + ms.y),
-                            ui::kRadiusCard, pal.surface, 0.0f, 1, 0.6f);
+            const float x0 = lay.content_x;
+            const float cw = lay.content_w;
+            const float top = lay.content_top;
+            const float bottom = lay.content_bottom;
+            const float gap = ui::kSectionGap;
+            const float table_w = cw - x0 * 2.0f;
 
-            // status row
-            ImGui::SetCursorPos(ImVec2(26.0f, 22.0f));
-            ImGui::Dummy(ImVec2(0, 4));
-            {
-                ImDrawList* dl = ImGui::GetWindowDrawList();
-                const ImVec2 dot = ImGui::GetCursorScreenPos();
-                const ImVec4 dot_col = state.last_ok ? pal.mint : pal.peach;
-                float& pulse = ui::Slot("status_pulse");
-                pulse = ui::Approach(pulse, is_busy ? 1.0f : 0.0f, 8.0f);
-                const float r = 6.0f + pulse * 2.0f;
-                dl->AddCircleFilled(ImVec2(dot.x + 8.0f, dot.y + 12.0f), r + 3.0f,
-                                    ui::U32(ui::Fade(dot_col, 0.22f * pulse)), 20);
-                ui::ClayBall(ImVec2(dot.x + 8.0f, dot.y + 12.0f), r, dot_col);
-                ImGui::Dummy(ImVec2(24.0f, 24.0f));
-                ImGui::SameLine(0, 10.0f);
-                std::lock_guard<std::mutex> lock(state.mtx);
-                ImGui::PushStyleColor(ImGuiCol_Text, pal.textDim);
-                ImGui::TextUnformatted(state.status_banner.c_str());
-                ImGui::PopStyleColor();
-                if (is_busy) {
-                    ImGui::SameLine(0, 12.0f);
-                    ImGui::TextColored(pal.accent, "working...");
-                }
+            const char* page_title = "Overview";
+            const char* page_sub = "What the game and the anti-cheat read from this machine.";
+            if (state.active_tab == 1) {
+                page_title = "Spoof";
+                page_sub = "One pass over disk, SMBIOS, network and registry.";
+            } else if (state.active_tab == 2) {
+                page_title = "Clean";
+                page_sub = "Remove traces and rotate OS identifiers without the driver.";
+            } else if (state.active_tab == 4) {
+                page_title = "Leaks";
+                page_sub = "Every surface the game and the anti-cheat read.";
+            } else if (state.active_tab == 3) {
+                page_title = "Log";
+                page_sub = "Everything the last runs printed.";
             }
+            std::string status_text;
+            {
+                std::lock_guard<std::mutex> lock(state.mtx);
+                status_text = state.status_banner;
+            }
+            ui::PageHeader(lay, pal, page_title, page_sub, status_text.c_str(),
+                           state.last_ok ? pal.mint : pal.peach);
 
-            // page content
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::PageAlpha());
-            ImGui::SetCursorPos(ImVec2(26.0f, 62.0f + ui::PageOffsetY()));
-
-            const float page_w = ImGui::GetContentRegionAvail().x;
-            const float page_h = ImGui::GetContentRegionAvail().y - 8.0f;
+            const float y0 = top + ui::PageOffsetY();
 
             if (state.active_tab == 0) {
-                ui::Heading("Overview", "What the game and the anti-cheat read from this machine.");
-
-                // three clay tiles
-                const float tile_gap = 16.0f;
-                const float tile_w = (page_w - tile_gap * 2.0f) / 3.0f;
                 int changed = 0;
                 int leaks = 0;
+                size_t hwid_count = 0;
                 {
                     std::lock_guard<std::mutex> lock(state.mtx);
+                    hwid_count = state.hwids.size();
                     for (const auto& row : state.hwids) if (row.changed) ++changed;
                     for (const auto& row : state.audit_entries)
                         if (row.status == "LEAK" || row.status == "WARN") ++leaks;
                 }
-                struct Tile { const char* label; char value[24]; ImVec4 tint; };
-                Tile tiles[3];
-                tiles[0] = {"IDENTIFIERS", "", pal.lavender};
-                tiles[1] = {"SPOOFED", "", pal.mint};
-                tiles[2] = {"OPEN LEAKS", "", pal.butter};
-                std::snprintf(tiles[0].value, sizeof(tiles[0].value), "%d", static_cast<int>(state.hwids.size()));
-                std::snprintf(tiles[1].value, sizeof(tiles[1].value), "%d", changed);
-                std::snprintf(tiles[2].value, sizeof(tiles[2].value), "%d", leaks);
+                char v0[16], v1[16], v2[16];
+                std::snprintf(v0, sizeof(v0), "%d", static_cast<int>(hwid_count));
+                std::snprintf(v1, sizeof(v1), "%d", changed);
+                std::snprintf(v2, sizeof(v2), "%d", leaks);
+                const float tw = (cw - gap * 2.0f) / 3.0f;
+                ui::StatTile("T0", x0, y0, tw, ui::kTileH, "IDENTIFIERS", v0, pal.lavender);
+                ui::StatTile("T1", x0 + tw + gap, y0, tw, ui::kTileH, "SPOOFED", v1, pal.mint);
+                ui::StatTile("T2", x0 + (tw + gap) * 2.0f, y0, tw, ui::kTileH, "OPEN LEAKS", v2, pal.butter);
+                float y = y0 + ui::kTileH + gap;
 
-                ImGui::BeginGroup();
-                for (int i = 0; i < 3; ++i) {
-                    char id[32];
-                    std::snprintf(id, sizeof(id), "Tile%d", i);
-                    ImGui::PushID(id);
-                    ui::CardStyle ts;
-                    ts.tint = tiles[i].tint;
-                    ts.tint_amount = 0.92f;
-                    ts.level = 2;
-                    ts.rounding = ui::kRadiusTile;
-                    if (ui::BeginClayCard("tile", ImVec2(tile_w, 92.0f), ts, ImGuiWindowFlags_NoScrollbar)) {
-                        ImGui::SetCursorPos(ImVec2(20.0f, 16.0f));
-                        ui::SectionLabel(tiles[i].label);
-                        ImGui::SetCursorPos(ImVec2(20.0f, 36.0f));
-                        if (ui::FontHuge) ImGui::PushFont(ui::FontHuge);
-                        ImGui::TextUnformatted(tiles[i].value);
-                        if (ui::FontHuge) ImGui::PopFont();
-                    }
-                    ui::EndClayCard();
-                    ImGui::PopID();
-                    if (i < 2) ImGui::SameLine(0, tile_gap);
-                }
-                ImGui::EndGroup();
-                ImGui::Dummy(ImVec2(0, 6.0f));
+                float table_h = bottom - y - gap - ui::kSurfaceH;
+                const float table_need = ui::kToolbarH + 2.0f + 38.0f +
+                                         static_cast<float>(hwid_count) * 45.0f + 20.0f;
+                if (table_h > table_need) table_h = table_need;
+                if (table_h < 160.0f) table_h = 160.0f;
 
-                const float identity_h = page_h - 190.0f - 240.0f;
                 ui::CardStyle cs;
                 cs.tint = pal.blue;
                 cs.tint_amount = 0.55f;
-                if (ui::BeginClayCard("IdentityCard", ImVec2(0, identity_h), cs)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("HARDWARE IDENTIFIERS");
-                    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 124.0f);
-                    if (is_busy) ImGui::BeginDisabled();
-                    if (ui::QuietButton("Refresh", ImVec2(104, 38))) {
+                ImGui::SetCursorPos(ImVec2(x0, y));
+                if (ui::BeginClayCard("IdentityCard", ImVec2(cw, table_h), cs)) {
+                    if (ui::CardHeader("HARDWARE IDENTIFIERS", "Refresh", cw, table_h, is_busy)) {
                         StartRefreshHwids(state);
                         state.audit_entries = spoofpc::spoofer::audit_ban_vectors();
                     }
                     ui::Tip("Read the current identifiers again.");
-                    if (is_busy) ImGui::EndDisabled();
-                    ImGui::SetCursorPos(ImVec2(24.0f, 62.0f));
-
-                    std::lock_guard<std::mutex> lock(state.mtx);
-                    if (state.hwids.empty()) {
-                        ui::EmptyState("No values yet", "Press Refresh to read the current identifiers.");
-                    } else if (ImGui::BeginTable("HwidTable", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY,
-                                                 ImVec2(0, 0))) {
-                        ImGui::TableSetupColumn("Identifier", ImGuiTableColumnFlags_WidthFixed, 180.0f);
-                        ImGui::TableSetupColumn("Before / Current", ImGuiTableColumnFlags_WidthStretch);
-                        ImGui::TableSetupColumn("Now", ImGuiTableColumnFlags_WidthStretch);
-                        ImGui::TableSetupColumn("State", ImGuiTableColumnFlags_WidthFixed, 96.0f);
-                        ImGui::TableHeadersRow();
-                        for (const auto& row : state.hwids) {
-                            ImGui::TableNextRow();
-                            ImGui::TableSetColumnIndex(0);
-                            ImGui::TextUnformatted(row.name.c_str());
-                            ImGui::TableSetColumnIndex(1);
-                            ImGui::TextColored(pal.textDim, "%s", row.before.c_str());
-                            ImGui::TableSetColumnIndex(2);
-                            ImGui::TextUnformatted(row.after.empty() ? "-" : row.after.c_str());
-                            ImGui::TableSetColumnIndex(3);
-                            if (row.after.empty()) ImGui::TextColored(pal.textDim, "Scanned");
-                            else if (row.changed) ImGui::TextColored(pal.success, "Spoofed");
-                            else ImGui::TextColored(pal.warning, "Same");
+                    const float body_y = ui::kToolbarH + 2.0f;
+                    ImGui::SetCursorPos(ImVec2(x0, body_y));
+                    ImGui::BeginChild("IdentityBody", ImVec2(table_w, table_h - body_y - 18.0f), false,
+                                      ImGuiWindowFlags_NoBackground);
+                    {
+                        std::lock_guard<std::mutex> lock(state.mtx);
+                        if (state.hwids.empty()) {
+                            ui::EmptyState("No values yet", "Press Refresh to read the current identifiers.");
+                        } else if (ImGui::BeginTable("HwidTable", 4,
+                                                     ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY,
+                                                     ImVec2(0, 0))) {
+                            ImGui::TableSetupColumn("Identifier", ImGuiTableColumnFlags_WidthFixed, 180.0f);
+                            ImGui::TableSetupColumn("Before / Current", ImGuiTableColumnFlags_WidthStretch);
+                            ImGui::TableSetupColumn("Now", ImGuiTableColumnFlags_WidthStretch);
+                            ImGui::TableSetupColumn("State", ImGuiTableColumnFlags_WidthFixed, 96.0f);
+                            ImGui::TableHeadersRow();
+                            for (const auto& row : state.hwids) {
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0);
+                                ImGui::TextUnformatted(row.name.c_str());
+                                ImGui::TableSetColumnIndex(1);
+                                ImGui::TextColored(pal.textDim, "%s", row.before.c_str());
+                                ImGui::TableSetColumnIndex(2);
+                                ImGui::TextUnformatted(row.after.empty() ? "-" : row.after.c_str());
+                                ImGui::TableSetColumnIndex(3);
+                                if (row.after.empty()) ImGui::TextColored(pal.textDim, "Scanned");
+                                else if (row.changed) ImGui::TextColored(pal.success, "Spoofed");
+                                else ImGui::TextColored(pal.warning, "Same");
+                            }
+                            ImGui::EndTable();
                         }
-                        ImGui::EndTable();
                     }
+                    ImGui::EndChild();
                 }
                 ui::EndClayCard();
-                ImGui::Dummy(ImVec2(0, 16.0f));
+                y += table_h + gap;
 
-                ui::CardStyle ss_style;
-                ss_style.tint = pal.pink;
-                ss_style.tint_amount = 0.82f;
-                if (ui::BeginClayCard("SurfaceCard", ImVec2(0, 168.0f),
-                                      ss_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("SURFACE INTEGRITY");
-                    ImGui::SetCursorPos(ImVec2(24.0f, 48.0f));
+                ui::CardStyle ss;
+                ss.tint = pal.pink;
+                ss.tint_amount = 0.82f;
+                float surf_h = bottom - y;
+                if (surf_h > ui::kSurfaceH) surf_h = ui::kSurfaceH;
+                if (surf_h < 120.0f) surf_h = 120.0f;
+                ImGui::SetCursorPos(ImVec2(x0, y));
+                if (ui::BeginClayCard("SurfaceCard", ImVec2(cw, surf_h), ss)) {
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    const ImVec2 pos = ImGui::GetWindowPos();
+                    if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                    dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                ImVec2(pos.x + x0 - 2.0f, pos.y + 22.0f), ui::U32(pal.textDim),
+                                "SURFACE INTEGRITY");
+                    if (ui::FontSmall) ImGui::PopFont();
                     std::lock_guard<std::mutex> lock(state.mtx);
                     if (state.surface_report.empty()) {
-                        ui::EmptyState("Nothing reported", "Run Refresh to check the read paths.");
+                        dl->AddText(ImVec2(pos.x + x0, pos.y + 48.0f), ui::U32(pal.textDim),
+                                    "Nothing reported. Press Refresh to check the read paths.");
                     } else {
-                        ImGui::PushStyleColor(ImGuiCol_Text, pal.textDim);
                         const size_t shown = state.surface_report.size() < 4 ? state.surface_report.size() : 4;
-                        for (size_t si = 0; si < shown; ++si) {
-                            ImGui::SetCursorPos(ImVec2(26.0f, 44.0f + static_cast<float>(si) * 26.0f));
-                            ImGui::TextUnformatted(state.surface_report[si].c_str());
-                        }
-                        ImGui::PopStyleColor();
+                        for (size_t si = 0; si < shown; ++si)
+                            dl->AddText(ImVec2(pos.x + x0, pos.y + 44.0f + static_cast<float>(si) * 24.0f),
+                                        ui::U32(pal.text), state.surface_report[si].c_str());
                     }
                 }
                 ui::EndClayCard();
             } else if (state.active_tab == 1) {
-                ui::Heading("Spoof", "One pass over disk, SMBIOS, network and registry.");
-                ui::CardStyle opts_style;
-                opts_style.tint = pal.lavender;
-                opts_style.tint_amount = 0.55f;
-                if (ui::BeginClayCard("OptionsCard", ImVec2(0, 420.0f), opts_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("WHAT TO CHANGE");
-                    ImGui::SetCursorPos(ImVec2(24.0f, 46.0f));
-                    const float col_w = (ImGui::GetContentRegionAvail().x - 28.0f) * 0.5f;
+                float opts_h = 396.0f;
+                const float log_min = 90.0f;
+                const float free = bottom - y0 - gap - ui::kRowH - gap - log_min;
+                if (opts_h > free) opts_h = free;
+
+                ui::CardStyle cs;
+                cs.tint = pal.lavender;
+                cs.tint_amount = 0.55f;
+                ImGui::SetCursorPos(ImVec2(x0, y0));
+                if (ui::BeginClayCard("OptionsCard", ImVec2(cw, opts_h), cs)) {
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    const ImVec2 pos = ImGui::GetWindowPos();
+                    if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                    dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                ImVec2(pos.x + x0 - 2.0f, pos.y + 22.0f), ui::U32(pal.textDim),
+                                "WHAT TO CHANGE");
+                    if (ui::FontSmall) ImGui::PopFont();
+                    ImGui::SetCursorPos(ImVec2(x0, 48.0f));
+                    const float col_w = (table_w - 28.0f) * 0.5f;
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(16.0f, 4.0f));
                     ImGui::BeginGroup();
-                    ui::ClayCheck("Disk serials", &spoof_opts.spoof_disk);
-                    ui::ClayCheck("SMBIOS and BIOS registry", &spoof_opts.spoof_smbios);
-                    ui::ClayCheck("Volume serials", &spoof_opts.spoof_volume);
-                    ui::ClayCheck("Physical MAC addresses", &spoof_opts.spoof_mac);
-                    ui::ClayCheck("GPU video ID, VBIOS, EDID", &spoof_opts.spoof_gpu_edid);
-                    ui::ClayCheck("OS, WMI and telemetry IDs", &spoof_opts.spoof_os_wmi);
+                    ui::ClayCheck("Disk serials", &spoof_opts.spoof_disk, col_w);
+                    ui::ClayCheck("SMBIOS and BIOS registry", &spoof_opts.spoof_smbios, col_w);
+                    ui::ClayCheck("Volume serials", &spoof_opts.spoof_volume, col_w);
+                    ui::ClayCheck("Physical MAC addresses", &spoof_opts.spoof_mac, col_w);
+                    ui::ClayCheck("GPU video ID, VBIOS, EDID", &spoof_opts.spoof_gpu_edid, col_w);
+                    ui::ClayCheck("OS, WMI and telemetry IDs", &spoof_opts.spoof_os_wmi, col_w);
                     ImGui::EndGroup();
                     ImGui::SameLine(0, 28.0f);
                     ImGui::BeginGroup();
-                    ui::ClayCheck("PnP and mounted devices", &spoof_opts.spoof_pnp_parity);
-                    ui::ClayCheck("Game and anti-cheat traces", &spoof_opts.clean_game_traces);
-                    ui::ClayCheck("Steam login traces", &spoof_opts.clean_steam_auth);
-                    ui::ClayCheck("Forensics, network, event logs", &spoof_opts.clean_forensics_net);
-                    ui::ClayCheck("Touch TPM and EAC key", &spoof_opts.touch_tpm);
+                    ui::ClayCheck("PnP and mounted devices", &spoof_opts.spoof_pnp_parity, col_w);
+                    ui::ClayCheck("Game and anti-cheat traces", &spoof_opts.clean_game_traces, col_w);
+                    ui::ClayCheck("Steam login traces", &spoof_opts.clean_steam_auth, col_w);
+                    ui::ClayCheck("Forensics, network, event logs", &spoof_opts.clean_forensics_net, col_w);
+                    ui::ClayCheck("Touch TPM and EAC key", &spoof_opts.touch_tpm, col_w);
                     ImGui::EndGroup();
-                    (void)col_w;
+                    ImGui::PopStyleVar();
 
-                    const float oh = ImGui::GetWindowSize().y;
-                    ImGui::SetCursorPos(ImVec2(26.0f, oh - 104.0f));
+                    ImGui::SetCursorPos(ImVec2(x0, opts_h - 96.0f));
                     ui::ClayToggle("Keep the identity after reboot", &spoof_opts.permanent_mode,
                                    "Apply the same profile at every startup.");
-                    ImGui::SetCursorPos(ImVec2(26.0f + ImGui::GetContentRegionAvail().x * 0.5f, oh - 104.0f));
+                    ImGui::SetCursorPos(ImVec2(x0 + cw * 0.5f, opts_h - 96.0f));
                     ui::ClayToggle("Draw a new identity", &spoof_opts.rotate_identity,
                                    "Off: reuse the stored identity. On: draw a fresh one.");
-
-                    ImGui::SetCursorPos(ImVec2(26.0f, oh - 56.0f));
+                    ImGui::SetCursorPos(ImVec2(x0, opts_h - 52.0f));
                     if (ui::GhostButton("Safe set", ImVec2(112, 38))) {
                         spoof_opts.spoof_disk = true;
                         spoof_opts.spoof_smbios = true;
@@ -1058,12 +1026,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                         spoof_opts = spoofpc::spoofer::SpoofOptions{};
                 }
                 ui::EndClayCard();
-                ImGui::Dummy(ImVec2(0, 16.0f));
+                float y = y0 + opts_h + gap;
 
                 if (is_busy) ImGui::BeginDisabled();
-                if (ui::AccentButton("Run spoof", ImVec2(180, 50))) StartFullSpoof(state, spoof_opts);
+                ImGui::SetCursorPos(ImVec2(x0, y));
+                if (ui::AccentButton("Run spoof", ImVec2(180, ui::kRowH))) StartFullSpoof(state, spoof_opts);
                 ImGui::SameLine(0, 12.0f);
-                if (ui::QuietButton("Remove boot task", ImVec2(190, 50))) {
+                if (ui::QuietButton("Remove boot task", ImVec2(190, ui::kRowH))) {
                     const bool ok = spoofpc::spoofer::disable_boot_persistence();
                     std::lock_guard<std::mutex> lock(state.mtx);
                     state.status_banner = ok ? "Boot persistence disabled" : "No boot persistence task found";
@@ -1073,7 +1042,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 }
                 ui::Tip("Stop applying the profile at startup.");
                 ImGui::SameLine(0, 12.0f);
-                if (ui::QuietButton("Revert everything", ImVec2(190, 50))) {
+                if (ui::QuietButton("Revert everything", ImVec2(190, ui::kRowH))) {
                     const bool ok = spoofpc::spoofer::restore_all_backups();
                     std::lock_guard<std::mutex> lock(state.mtx);
                     state.status_banner = ok ? "Pre-spoof backup restored" : "Restore attempted (no backup file found)";
@@ -1083,36 +1052,57 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                 }
                 ui::Tip("Put the original hardware values back.");
                 if (is_busy) ImGui::EndDisabled();
-                ImGui::Dummy(ImVec2(0, 16.0f));
+                y += ui::kRowH + gap;
 
-                ui::CardStyle log_style;
-                log_style.tint = pal.blue;
-                log_style.tint_amount = 0.55f;
-                if (ui::BeginClayCard("SpoofLogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f),
-                                      log_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("RUN LOG");
-                    ImGui::SetCursorPos(ImVec2(24.0f, 48.0f));
-                    std::lock_guard<std::mutex> lock(state.mtx);
-                    if (state.logs.empty()) ui::EmptyState("Nothing has run yet", "Press Run spoof to start.");
-                    for (const auto& line : state.logs) ImGui::TextUnformatted(line.c_str());
-                    if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f) ImGui::SetScrollHereY(1.0f);
+                ui::CardStyle ls;
+                ls.tint = pal.blue;
+                ls.tint_amount = 0.55f;
+                const float avail_h = bottom - y;
+                const float log_h = (avail_h < 300.0f) ? avail_h : 300.0f;
+                ImGui::SetCursorPos(ImVec2(x0, y));
+                if (ui::BeginClayCard("SpoofLogCard", ImVec2(cw, log_h), ls)) {
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    const ImVec2 pos = ImGui::GetWindowPos();
+                    if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                    dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                ImVec2(pos.x + x0 - 2.0f, pos.y + 18.0f), ui::U32(pal.textDim), "RUN LOG");
+                    if (ui::FontSmall) ImGui::PopFont();
+                    ImGui::SetCursorPos(ImVec2(x0, 44.0f));
+                    ImGui::BeginChild("SpoofLogScroll", ImVec2(table_w, log_h - 44.0f - 16.0f), false,
+                                      ImGuiWindowFlags_NoBackground);
+                    {
+                        std::lock_guard<std::mutex> lock(state.mtx);
+                        if (state.logs.empty()) ui::EmptyState("Nothing has run yet", "Press Run spoof to start.");
+                        for (const auto& line : state.logs) ImGui::TextUnformatted(line.c_str());
+                        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f) ImGui::SetScrollHereY(1.0f);
+                    }
+                    ImGui::EndChild();
                 }
                 ui::EndClayCard();
             } else if (state.active_tab == 2) {
-                ui::Heading("Clean", "Remove traces and rotate OS identifiers without the driver.");
-                ui::CardStyle clean_style;
-                clean_style.tint = pal.mint;
-                clean_style.tint_amount = 0.60f;
-                if (ui::BeginClayCard("CleanCard", ImVec2(0, 300.0f), clean_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("WHAT TO CLEAN");
-                    ImGui::SetCursorPos(ImVec2(24.0f, 48.0f));
-                    ui::ClayCheck("TPM endorsement registry", &opt_clean_tpm);
-                    ui::ClayCheck("Rotate MachineGuid and cryptography IDs", &opt_clean_winid);
-                    ui::ClayCheck("Rotate WMI hardware identity", &opt_clean_wmi);
-                    ui::ClayCheck("Evict the EAC TPM quote key", &opt_clean_journal);
-                    ImGui::SetCursorPos(ImVec2(24.0f, 252.0f));
+                const float opts_h = 284.0f;
+                ui::CardStyle cs;
+                cs.tint = pal.mint;
+                cs.tint_amount = 0.60f;
+                ImGui::SetCursorPos(ImVec2(x0, y0));
+                if (ui::BeginClayCard("CleanCard", ImVec2(cw, opts_h), cs)) {
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    const ImVec2 pos = ImGui::GetWindowPos();
+                    if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                    dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                ImVec2(pos.x + x0 - 2.0f, pos.y + 22.0f), ui::U32(pal.textDim),
+                                "WHAT TO CLEAN");
+                    if (ui::FontSmall) ImGui::PopFont();
+                    ImGui::SetCursorPos(ImVec2(x0, 48.0f));
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(16.0f, 4.0f));
+                    ImGui::BeginGroup();
+                    ui::ClayCheck("TPM endorsement registry", &opt_clean_tpm, 360.0f);
+                    ui::ClayCheck("Rotate MachineGuid and cryptography IDs", &opt_clean_winid, 360.0f);
+                    ui::ClayCheck("Rotate WMI hardware identity", &opt_clean_wmi, 360.0f);
+                    ui::ClayCheck("Evict the EAC TPM quote key", &opt_clean_journal, 360.0f);
+                    ImGui::EndGroup();
+                    ImGui::PopStyleVar();
+                    ImGui::SetCursorPos(ImVec2(x0, opts_h - 58.0f));
                     if (is_busy) ImGui::BeginDisabled();
                     if (ui::AccentButton("Clean traces", ImVec2(170, 46)))
                         StartTraceClean(state, opt_clean_tpm, opt_clean_winid, opt_clean_wmi, opt_clean_journal);
@@ -1123,76 +1113,99 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                     if (is_busy) ImGui::EndDisabled();
                 }
                 ui::EndClayCard();
-                ImGui::Dummy(ImVec2(0, 16.0f));
+                const float y = y0 + opts_h + gap;
 
-                ui::CardStyle log_style;
-                log_style.tint = pal.peach;
-                log_style.tint_amount = 0.55f;
-                if (ui::BeginClayCard("CleanLogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f),
-                                      log_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("CLEAN LOG");
-                    ImGui::SetCursorPos(ImVec2(24.0f, 48.0f));
-                    std::lock_guard<std::mutex> lock(state.mtx);
-                    if (state.logs.empty()) ui::EmptyState("Nothing has run yet", "Pick the items and press Clean traces.");
-                    for (const auto& line : state.logs) ImGui::TextUnformatted(line.c_str());
-                    if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f) ImGui::SetScrollHereY(1.0f);
+                ui::CardStyle ls;
+                ls.tint = pal.peach;
+                ls.tint_amount = 0.55f;
+                const float avail_h = bottom - y;
+                const float log_h = (avail_h < 260.0f) ? avail_h : 260.0f;
+                ImGui::SetCursorPos(ImVec2(x0, y));
+                if (ui::BeginClayCard("CleanLogCard", ImVec2(cw, log_h), ls)) {
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    const ImVec2 pos = ImGui::GetWindowPos();
+                    if (ui::FontSmall) ImGui::PushFont(ui::FontSmall);
+                    dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                ImVec2(pos.x + x0 - 2.0f, pos.y + 18.0f), ui::U32(pal.textDim), "CLEAN LOG");
+                    if (ui::FontSmall) ImGui::PopFont();
+                    ImGui::SetCursorPos(ImVec2(x0, 44.0f));
+                    ImGui::BeginChild("CleanLogScroll", ImVec2(table_w, log_h - 44.0f - 16.0f), false,
+                                      ImGuiWindowFlags_NoBackground);
+                    {
+                        std::lock_guard<std::mutex> lock(state.mtx);
+                        if (state.logs.empty()) ui::EmptyState("Nothing has run yet", "Pick the items and press Clean traces.");
+                        for (const auto& line : state.logs) ImGui::TextUnformatted(line.c_str());
+                        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f) ImGui::SetScrollHereY(1.0f);
+                    }
+                    ImGui::EndChild();
                 }
                 ui::EndClayCard();
             } else if (state.active_tab == 4) {
-                ui::Heading("Leaks", "Every surface the game and the anti-cheat read.");
-                ui::CardStyle leak_style;
-                leak_style.tint = pal.butter;
-                leak_style.tint_amount = 0.60f;
-                if (ui::BeginClayCard("LeakCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f), leak_style)) {
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
-                    ui::SectionLabel("AUDIT");
-                    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 150.0f);
-                    if (is_busy) ImGui::BeginDisabled();
-                    if (ui::QuietButton("Scan now", ImVec2(126, 38))) StartAuditScan(state);
-                    if (is_busy) ImGui::EndDisabled();
-                    ImGui::SetCursorPos(ImVec2(24.0f, 66.0f));
-
+                size_t entry_count = 0;
+                {
                     std::lock_guard<std::mutex> lock(state.mtx);
-                    if (state.audit_entries.empty()) {
-                        ui::EmptyState("No audit yet", "Press Scan now to compare each read path.");
-                    } else if (ImGui::BeginTable("LeakTable", 5,
-                                                 ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
-                                                 ImGuiTableFlags_Resizable, ImVec2(0, 0))) {
-                        ImGui::TableSetupColumn("Category", ImGuiTableColumnFlags_WidthFixed, 140.0f);
-                        ImGui::TableSetupColumn("Probe", ImGuiTableColumnFlags_WidthFixed, 210.0f);
-                        ImGui::TableSetupColumn("Live value", ImGuiTableColumnFlags_WidthStretch);
-                        ImGui::TableSetupColumn("State", ImGuiTableColumnFlags_WidthFixed, 72.0f);
-                        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthStretch);
-                        ImGui::TableHeadersRow();
-                        for (const auto& row : state.audit_entries) {
-                            ImGui::TableNextRow();
-                            ImGui::TableSetColumnIndex(0);
-                            ImGui::TextUnformatted(row.category.c_str());
-                            ImGui::TableSetColumnIndex(1);
-                            ImGui::TextWrapped("%s", row.probe.c_str());
-                            ImGui::TableSetColumnIndex(2);
-                            ImGui::TextWrapped("%s", row.value.c_str());
-                            ImGui::TableSetColumnIndex(3);
-                            if (row.status == "OK") ImGui::TextColored(pal.success, "OK");
-                            else if (row.status == "WARN") ImGui::TextColored(pal.warning, "WARN");
-                            else ImGui::TextColored(pal.danger, "LEAK");
-                            ImGui::TableSetColumnIndex(4);
-                            ImGui::TextWrapped("%s", row.remediation.c_str());
+                    entry_count = state.audit_entries.size();
+                }
+                const float leak_need = ui::kToolbarH + 2.0f + 38.0f +
+                                        static_cast<float>(entry_count) * 45.0f + 20.0f;
+                float card_h = bottom - y0;
+                if (card_h > leak_need) card_h = leak_need;
+                if (card_h < 220.0f) card_h = 220.0f;
+                ui::CardStyle ls;
+                ls.tint = pal.butter;
+                ls.tint_amount = 0.60f;
+                ImGui::SetCursorPos(ImVec2(x0, y0));
+                if (ui::BeginClayCard("LeakCard", ImVec2(cw, card_h), ls)) {
+                    if (ui::CardHeader("AUDIT", "Scan now", cw, card_h, is_busy)) StartAuditScan(state);
+                    ui::Tip("Compare every read path against the others.");
+                    const float body_y = ui::kToolbarH + 2.0f;
+                    ImGui::SetCursorPos(ImVec2(x0, body_y));
+                    ImGui::BeginChild("LeakBody", ImVec2(table_w, card_h - body_y - 18.0f), false,
+                                      ImGuiWindowFlags_NoBackground);
+                    {
+                        std::lock_guard<std::mutex> lock(state.mtx);
+                        if (state.audit_entries.empty()) {
+                            ui::EmptyState("No audit yet", "Press Scan now to compare each read path.");
+                        } else if (ImGui::BeginTable("LeakTable", 5,
+                                                     ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY,
+                                                     ImVec2(0, 0))) {
+                            ImGui::TableSetupColumn("Category", ImGuiTableColumnFlags_WidthFixed, 110.0f);
+                            ImGui::TableSetupColumn("Probe", ImGuiTableColumnFlags_WidthStretch);
+                            ImGui::TableSetupColumn("Live value", ImGuiTableColumnFlags_WidthStretch);
+                            ImGui::TableSetupColumn("State", ImGuiTableColumnFlags_WidthFixed, 72.0f);
+                            ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthStretch);
+                            ImGui::TableHeadersRow();
+                            for (const auto& row : state.audit_entries) {
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0);
+                                ImGui::TextUnformatted(row.category.c_str());
+                                ImGui::TableSetColumnIndex(1);
+                                ImGui::TextUnformatted(row.probe.c_str());
+                                ImGui::TableSetColumnIndex(2);
+                                ImGui::TextUnformatted(row.value.c_str());
+                                ImGui::TableSetColumnIndex(3);
+                                if (row.status == "OK") ImGui::TextColored(pal.success, "OK");
+                                else if (row.status == "WARN") ImGui::TextColored(pal.warning, "WARN");
+                                else ImGui::TextColored(pal.danger, "LEAK");
+                                ImGui::TableSetColumnIndex(4);
+                                ImGui::TextUnformatted(row.remediation.c_str());
+                            }
+                            ImGui::EndTable();
                         }
-                        ImGui::EndTable();
                     }
+                    ImGui::EndChild();
                 }
                 ui::EndClayCard();
             } else if (state.active_tab == 3) {
-                ui::Heading("Log", "Everything the last runs printed.");
-                ui::CardStyle log_style;
-                log_style.tint = pal.pink;
-                log_style.tint_amount = 0.70f;
-                if (ui::BeginClayCard("LogCard", ImVec2(0, ImGui::GetContentRegionAvail().y - 4.0f), log_style)) {
-                    static bool errors_only = false;
-                    static bool auto_scroll = true;
-                    ImGui::SetCursorPos(ImVec2(24.0f, 20.0f));
+                static bool errors_only = false;
+                static bool auto_scroll = true;
+                ui::CardStyle ls;
+                ls.tint = pal.pink;
+                ls.tint_amount = 0.70f;
+                const float card_h = bottom - y0;
+                ImGui::SetCursorPos(ImVec2(x0, y0));
+                if (ui::BeginClayCard("LogCard", ImVec2(cw, card_h), ls)) {
+                    ImGui::SetCursorPos(ImVec2(x0, 14.0f));
                     if (ui::GhostButton("Copy", ImVec2(92, 36))) {
                         std::lock_guard<std::mutex> lock(state.mtx);
                         std::string all;
@@ -1208,32 +1221,36 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
                     ImGui::SameLine(0, 8.0f);
                     if (ui::GhostButton("Open file", ImVec2(110, 36)))
                         ShellExecuteW(nullptr, L"open", AppState::DebugLogPath().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-                    ImGui::SameLine(0, 24.0f);
-                    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6.0f);
-                    ui::ClayCheck("Problems only", &errors_only, 190.0f);
-                    ImGui::SameLine(0, 20.0f);
-                    ui::ClayCheck("Follow tail", &auto_scroll, 160.0f);
+                    ImGui::SameLine(0, 28.0f);
+                    ui::ClayCheck("Problems only", &errors_only, 176.0f);
+                    ImGui::SameLine(0, 18.0f);
+                    ui::ClayCheck("Follow tail", &auto_scroll, 150.0f);
 
-                    ImGui::SetCursorPos(ImVec2(24.0f, 68.0f));
-                    std::lock_guard<std::mutex> lock(state.mtx);
-                    if (state.logs.empty())
-                        ui::EmptyState("The log is empty", "Run a spoof or a clean and the lines appear here.");
-                    for (const auto& line : state.logs) {
-                        const bool is_err = (line.find("[!]") != std::string::npos ||
-                                             line.find("[-]") != std::string::npos ||
-                                             line.find("Exception") != std::string::npos ||
-                                             line.find("Failed") != std::string::npos ||
-                                             line.find("failed") != std::string::npos ||
-                                             line.find("error") != std::string::npos);
-                        if (errors_only && !is_err) continue;
-                        const bool is_ok = (line.find("[+]") != std::string::npos);
-                        ImGui::PushStyleColor(ImGuiCol_Text,
-                                              is_err ? pal.danger : (is_ok ? pal.success : pal.text));
-                        ImGui::TextWrapped("%s", line.c_str());
-                        ImGui::PopStyleColor();
+                    ImGui::SetCursorPos(ImVec2(x0, 62.0f));
+                    ImGui::BeginChild("LogScroll", ImVec2(table_w, card_h - 62.0f - 16.0f), false,
+                                      ImGuiWindowFlags_NoBackground);
+                    {
+                        std::lock_guard<std::mutex> lock(state.mtx);
+                        if (state.logs.empty())
+                            ui::EmptyState("The log is empty", "Run a spoof or a clean and the lines appear here.");
+                        for (const auto& line : state.logs) {
+                            const bool is_err = (line.find("[!]") != std::string::npos ||
+                                                 line.find("[-]") != std::string::npos ||
+                                                 line.find("Exception") != std::string::npos ||
+                                                 line.find("Failed") != std::string::npos ||
+                                                 line.find("failed") != std::string::npos ||
+                                                 line.find("error") != std::string::npos);
+                            if (errors_only && !is_err) continue;
+                            const bool is_ok = (line.find("[+]") != std::string::npos);
+                            ImGui::PushStyleColor(ImGuiCol_Text,
+                                                  is_err ? pal.danger : (is_ok ? pal.success : pal.text));
+                            ImGui::TextWrapped("%s", line.c_str());
+                            ImGui::PopStyleColor();
+                        }
+                        if (auto_scroll && ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f)
+                            ImGui::SetScrollHereY(1.0f);
                     }
-                    if (auto_scroll && ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 20.0f)
-                        ImGui::SetScrollHereY(1.0f);
+                    ImGui::EndChild();
                 }
                 ui::EndClayCard();
             }
@@ -1242,6 +1259,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
         }
         ImGui::EndChild();
         ImGui::PopStyleVar();
+
 
         // ------------------------------------------------ onboarding
         if (ui::OnboardingOpen()) {
